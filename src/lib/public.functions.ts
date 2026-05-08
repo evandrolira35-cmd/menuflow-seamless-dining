@@ -73,7 +73,7 @@ export const createPublicOrder = createServerFn({ method: "POST" })
     const sb = pub();
     const { data: res, error } = await sb.rpc("create_order", {
       _restaurant_id: data.restaurant_id, _table_id: data.table_id,
-      _items: data.items as any, _observacao_geral: data.observacao_geral ?? null,
+      _items: data.items as any, _observacao_geral: data.observacao_geral ?? undefined,
     });
     if (error) throw new Response(error.message, { status: 400 });
     return res as { order_id: string; numero_pedido: number; total: number };
