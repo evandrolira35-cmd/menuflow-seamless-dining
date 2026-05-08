@@ -68,8 +68,8 @@ export function RestaurantForm({ restaurantId, onClose, onSaved }: Props) {
     queryKey: ["sa-restaurant", restaurantId],
     queryFn: async () => {
       const [r, f] = await Promise.all([
-        supabase.from("restaurants").select("*").eq("id", restaurantId).single(),
-        supabase.from("features").select("*").eq("restaurant_id", restaurantId).maybeSingle(),
+        supabase.from("restaurants").select("*").eq("id", restaurantId!).single(),
+        supabase.from("features").select("*").eq("restaurant_id", restaurantId!).maybeSingle(),
       ]);
       return { r: r.data, f: f.data };
     },
@@ -98,7 +98,7 @@ export function RestaurantForm({ restaurantId, onClose, onSaved }: Props) {
       setForm((f) => ({ ...f, slug: slugify(f.nome) }));
     }
     if (!isEdit && form.email_proprietario && !creds.admin_email) {
-      setCreds((c) => ({ ...c, admin_email: form.email_proprietario }));
+      setCreds((c) => ({ ...c, admin_email: form.email_proprietario ?? "" }));
     }
   }, [form.nome, form.email_proprietario]);
 
