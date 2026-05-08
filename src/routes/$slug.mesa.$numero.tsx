@@ -93,7 +93,7 @@ function CustomerMenu() {
       _restaurant_id: r.id,
       _table_id: data.tbl!.id,
       _items: cart as any,
-      _observacao_geral: obsGeral || null,
+      _observacao_geral: obsGeral || undefined,
     });
     setSubmitting(false);
     if (error) return toast.error(error.message);
