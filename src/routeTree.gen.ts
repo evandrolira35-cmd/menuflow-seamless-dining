@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SuperAdminIndexRouteImport } from './routes/super-admin.index'
 import { Route as SuperAdminLoginRouteImport } from './routes/super-admin.login'
+import { Route as AdminRelatoriosRouteImport } from './routes/admin.relatorios'
 import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
 import { Route as AdminMesasRouteImport } from './routes/admin.mesas'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -34,6 +35,11 @@ const SuperAdminIndexRoute = SuperAdminIndexRouteImport.update({
 const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
   id: '/super-admin/login',
   path: '/super-admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRelatoriosRoute = AdminRelatoriosRouteImport.update({
+  id: '/admin/relatorios',
+  path: '/admin/relatorios',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminPedidosRoute = AdminPedidosRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/admin/mesas': typeof AdminMesasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/super-admin/': typeof SuperAdminIndexRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/mesas': typeof AdminMesasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/super-admin': typeof SuperAdminIndexRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/admin/mesas': typeof AdminMesasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/super-admin/': typeof SuperAdminIndexRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/mesas'
     | '/admin/pedidos'
+    | '/admin/relatorios'
     | '/super-admin/login'
     | '/super-admin/'
     | '/super-admin/restaurantes/$id'
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/mesas'
     | '/admin/pedidos'
+    | '/admin/relatorios'
     | '/super-admin/login'
     | '/super-admin'
     | '/super-admin/restaurantes/$id'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/mesas'
     | '/admin/pedidos'
+    | '/admin/relatorios'
     | '/super-admin/login'
     | '/super-admin/'
     | '/super-admin/restaurantes/$id'
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMesasRoute: typeof AdminMesasRoute
   AdminPedidosRoute: typeof AdminPedidosRoute
+  AdminRelatoriosRoute: typeof AdminRelatoriosRoute
   SuperAdminLoginRoute: typeof SuperAdminLoginRoute
   SuperAdminIndexRoute: typeof SuperAdminIndexRoute
   SuperAdminRestaurantesIdRoute: typeof SuperAdminRestaurantesIdRoute
@@ -197,6 +210,13 @@ declare module '@tanstack/react-router' {
       path: '/super-admin/login'
       fullPath: '/super-admin/login'
       preLoaderRoute: typeof SuperAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/relatorios': {
+      id: '/admin/relatorios'
+      path: '/admin/relatorios'
+      fullPath: '/admin/relatorios'
+      preLoaderRoute: typeof AdminRelatoriosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/pedidos': {
@@ -265,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminMesasRoute: AdminMesasRoute,
   AdminPedidosRoute: AdminPedidosRoute,
+  AdminRelatoriosRoute: AdminRelatoriosRoute,
   SuperAdminLoginRoute: SuperAdminLoginRoute,
   SuperAdminIndexRoute: SuperAdminIndexRoute,
   SuperAdminRestaurantesIdRoute: SuperAdminRestaurantesIdRoute,
