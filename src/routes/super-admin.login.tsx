@@ -104,3 +104,16 @@ function SuperAdminLogin() {
     </div>
   );
 }
+
+function Field({ icon: Icon, ...props }: any) {
+  return (
+    <div className="relative">
+      <Icon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <input
+        {...props}
+        onChange={(e) => props.onChange(e.target.value)}
+        className="w-full pl-10 pr-3 py-3 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm"
+      />
+    </div>
+  );
+}
