@@ -374,6 +374,50 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_payments: {
+        Row: {
+          created_at: string
+          id: string
+          mes_referencia: string
+          observacao: string | null
+          pago_em: string | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["payment_status"]
+          valor: number
+          vencimento: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mes_referencia: string
+          observacao?: string | null
+          pago_em?: string | null
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          valor: number
+          vencimento: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mes_referencia?: string
+          observacao?: string | null
+          pago_em?: string | null
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          valor?: number
+          vencimento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tables: {
         Row: {
           ativo: boolean
@@ -495,6 +539,7 @@ export type Database = {
     Enums: {
       app_role: "super_admin" | "restaurant_admin" | "cozinha"
       order_status: "novo" | "em_preparo" | "pronto" | "entregue" | "cancelado"
+      payment_status: "pago" | "pendente" | "atrasado"
       product_tag: "nenhuma" | "popular" | "novo" | "vegano" | "light" | "chef"
       restaurant_plan: "basico" | "completo"
       restaurant_status: "ativo" | "bloqueado"
@@ -627,6 +672,7 @@ export const Constants = {
     Enums: {
       app_role: ["super_admin", "restaurant_admin", "cozinha"],
       order_status: ["novo", "em_preparo", "pronto", "entregue", "cancelado"],
+      payment_status: ["pago", "pendente", "atrasado"],
       product_tag: ["nenhuma", "popular", "novo", "vegano", "light", "chef"],
       restaurant_plan: ["basico", "completo"],
       restaurant_status: ["ativo", "bloqueado"],
