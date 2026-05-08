@@ -10,11 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SuperAdminIndexRouteImport } from './routes/super-admin.index'
 import { Route as SuperAdminLoginRouteImport } from './routes/super-admin.login'
+import { Route as SuperAdminRestaurantesIndexRouteImport } from './routes/super-admin.restaurantes.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuperAdminIndexRoute = SuperAdminIndexRouteImport.update({
+  id: '/super-admin/',
+  path: '/super-admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
@@ -22,31 +29,54 @@ const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
   path: '/super-admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SuperAdminRestaurantesIndexRoute =
+  SuperAdminRestaurantesIndexRouteImport.update({
+    id: '/super-admin/restaurantes/',
+    path: '/super-admin/restaurantes/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/super-admin/': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes/': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/super-admin': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/super-admin/': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes/': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/super-admin/login'
+  fullPaths:
+    | '/'
+    | '/super-admin/login'
+    | '/super-admin/'
+    | '/super-admin/restaurantes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/super-admin/login'
-  id: '__root__' | '/' | '/super-admin/login'
+  to: '/' | '/super-admin/login' | '/super-admin' | '/super-admin/restaurantes'
+  id:
+    | '__root__'
+    | '/'
+    | '/super-admin/login'
+    | '/super-admin/'
+    | '/super-admin/restaurantes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SuperAdminLoginRoute: typeof SuperAdminLoginRoute
+  SuperAdminIndexRoute: typeof SuperAdminIndexRoute
+  SuperAdminRestaurantesIndexRoute: typeof SuperAdminRestaurantesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,11 +88,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/super-admin/': {
+      id: '/super-admin/'
+      path: '/super-admin'
+      fullPath: '/super-admin/'
+      preLoaderRoute: typeof SuperAdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/super-admin/login': {
       id: '/super-admin/login'
       path: '/super-admin/login'
       fullPath: '/super-admin/login'
       preLoaderRoute: typeof SuperAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/super-admin/restaurantes/': {
+      id: '/super-admin/restaurantes/'
+      path: '/super-admin/restaurantes'
+      fullPath: '/super-admin/restaurantes/'
+      preLoaderRoute: typeof SuperAdminRestaurantesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -71,6 +115,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SuperAdminLoginRoute: SuperAdminLoginRoute,
+  SuperAdminIndexRoute: SuperAdminIndexRoute,
+  SuperAdminRestaurantesIndexRoute: SuperAdminRestaurantesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
