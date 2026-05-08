@@ -4,8 +4,9 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
-  LayoutDashboard, Bell, Utensils, Tag, QrCode, ChartBar, Settings, LogOut, Loader2, ChefHat,
+  LayoutDashboard, Bell, Utensils, Tag, QrCode, ChartBar, Settings, LogOut, Loader2, ChefHat, History,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 
 export function AdminLayout({ children }: { children: ReactNode }) {
@@ -39,6 +40,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     load();
     const ch = supabase.channel(`admin-orders-${restaurantId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `restaurant_id=eq.${restaurantId}` }, load)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "waiter_calls", filter: `restaurant_id=eq.${restaurantId}` }, async (payload: any) => {
+        const { data: t } = await supabase.from("tables").select("numero").eq("id", payload.new.table_id).maybeSingle();
+        toast.warning(`🔔 Garçom chamado — Mesa ${t?.numero ?? "?"}`, { duration: 8000 });
+      })
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [restaurantId]);
@@ -51,6 +56,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     { to: "/admin/menu", label: "Cardápio", icon: ChefHat },
     { to: "/admin/categories", label: "Categorias", icon: Tag },
     { to: "/admin/tables", label: "Mesas e QR", icon: QrCode },
+    { to: "/admin/history", label: "Histórico", icon: History },
     { to: "/admin/reports", label: "Relatórios", icon: ChartBar },
     { to: "/admin/settings", label: "Configurações", icon: Settings },
   ];
