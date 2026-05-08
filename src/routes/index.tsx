@@ -23,9 +23,8 @@ function Landing() {
             <span className="text-lg font-bold">MenuFlow</span>
           </div>
           <nav className="flex items-center gap-3 text-sm">
-            <Link to="/admin/login" className="text-muted-foreground hover:text-foreground">Admin</Link>
-            <Link to="/super-admin/login" className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover">
-              Super admin
+            <Link to="/admin/login" className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary-hover">
+              Acesso restaurante
             </Link>
           </nav>
         </div>
