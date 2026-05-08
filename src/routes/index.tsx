@@ -24,7 +24,6 @@ function Landing() {
           </div>
           <nav className="flex items-center gap-3 text-sm">
             <Link to="/admin/login" className="px-3 py-2 rounded-lg hover:bg-muted">Restaurante</Link>
-            <Link to="/super-admin/login" className="px-3 py-2 rounded-lg hover:bg-muted">Super admin</Link>
           </nav>
         </div>
       </header>
@@ -126,7 +125,6 @@ function Landing() {
           <div>© [NOME]</div>
           <div className="flex gap-4">
             <Link to="/admin/login">Restaurante</Link>
-            <Link to="/super-admin/login">Super admin</Link>
           </div>
         </div>
       </footer>
