@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SuperAdminIndexRouteImport } from './routes/super-admin.index'
 import { Route as SuperAdminLoginRouteImport } from './routes/super-admin.login'
 import { Route as SuperAdminRestaurantesIndexRouteImport } from './routes/super-admin.restaurantes.index'
+import { Route as SuperAdminRestaurantesNovoRouteImport } from './routes/super-admin.restaurantes.novo'
+import { Route as SuperAdminRestaurantesIdRouteImport } from './routes/super-admin.restaurantes.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,17 +37,33 @@ const SuperAdminRestaurantesIndexRoute =
     path: '/super-admin/restaurantes/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const SuperAdminRestaurantesNovoRoute =
+  SuperAdminRestaurantesNovoRouteImport.update({
+    id: '/super-admin/restaurantes/novo',
+    path: '/super-admin/restaurantes/novo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SuperAdminRestaurantesIdRoute =
+  SuperAdminRestaurantesIdRouteImport.update({
+    id: '/super-admin/restaurantes/$id',
+    path: '/super-admin/restaurantes/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/super-admin/': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
+  '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
   '/super-admin/restaurantes/': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/super-admin': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
+  '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
   '/super-admin/restaurantes': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRoutesById {
@@ -53,6 +71,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/super-admin/': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
+  '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
   '/super-admin/restaurantes/': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRouteTypes {
@@ -61,14 +81,24 @@ export interface FileRouteTypes {
     | '/'
     | '/super-admin/login'
     | '/super-admin/'
+    | '/super-admin/restaurantes/$id'
+    | '/super-admin/restaurantes/novo'
     | '/super-admin/restaurantes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/super-admin/login' | '/super-admin' | '/super-admin/restaurantes'
+  to:
+    | '/'
+    | '/super-admin/login'
+    | '/super-admin'
+    | '/super-admin/restaurantes/$id'
+    | '/super-admin/restaurantes/novo'
+    | '/super-admin/restaurantes'
   id:
     | '__root__'
     | '/'
     | '/super-admin/login'
     | '/super-admin/'
+    | '/super-admin/restaurantes/$id'
+    | '/super-admin/restaurantes/novo'
     | '/super-admin/restaurantes/'
   fileRoutesById: FileRoutesById
 }
@@ -76,6 +106,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SuperAdminLoginRoute: typeof SuperAdminLoginRoute
   SuperAdminIndexRoute: typeof SuperAdminIndexRoute
+  SuperAdminRestaurantesIdRoute: typeof SuperAdminRestaurantesIdRoute
+  SuperAdminRestaurantesNovoRoute: typeof SuperAdminRestaurantesNovoRoute
   SuperAdminRestaurantesIndexRoute: typeof SuperAdminRestaurantesIndexRoute
 }
 
@@ -109,6 +141,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuperAdminRestaurantesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/super-admin/restaurantes/novo': {
+      id: '/super-admin/restaurantes/novo'
+      path: '/super-admin/restaurantes/novo'
+      fullPath: '/super-admin/restaurantes/novo'
+      preLoaderRoute: typeof SuperAdminRestaurantesNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/super-admin/restaurantes/$id': {
+      id: '/super-admin/restaurantes/$id'
+      path: '/super-admin/restaurantes/$id'
+      fullPath: '/super-admin/restaurantes/$id'
+      preLoaderRoute: typeof SuperAdminRestaurantesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -116,6 +162,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SuperAdminLoginRoute: SuperAdminLoginRoute,
   SuperAdminIndexRoute: SuperAdminIndexRoute,
+  SuperAdminRestaurantesIdRoute: SuperAdminRestaurantesIdRoute,
+  SuperAdminRestaurantesNovoRoute: SuperAdminRestaurantesNovoRoute,
   SuperAdminRestaurantesIndexRoute: SuperAdminRestaurantesIndexRoute,
 }
 export const routeTree = rootRouteImport
