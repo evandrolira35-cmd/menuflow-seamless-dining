@@ -91,9 +91,9 @@ function CustomerMenu() {
     setSubmitting(true);
     const { data: res, error } = await supabase.rpc("create_order", {
       _restaurant_id: r.id,
-      _table_id: data.tbl.id,
+      _table_id: data.tbl!.id,
       _items: cart as any,
-      _observacao_geral: obsGeral || null,
+      _observacao_geral: obsGeral || undefined,
     });
     setSubmitting(false);
     if (error) return toast.error(error.message);
@@ -222,7 +222,7 @@ function CustomerMenu() {
   );
 }
 
-function ScreenMsg({ title, msg, logo }: { title: string; msg: string; logo?: string }) {
+function ScreenMsg({ title, msg, logo }: { title: string; msg: string; logo?: string | null }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="text-center">
