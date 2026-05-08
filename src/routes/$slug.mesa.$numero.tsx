@@ -64,14 +64,14 @@ function TablePage() {
   }
 
   async function call(type: "chamar_garcom" | "pedir_conta") {
-    try { await cFn({ data: { restaurant_id: restaurant.id, table_id: table.id, type } }); toast.success(type === "chamar_garcom" ? "Garçom a caminho" : "Conta solicitada"); }
+    try { await cFn({ data: { restaurant_id: restaurant!.id, table_id: table!.id, type } }); toast.success(type === "chamar_garcom" ? "Garçom a caminho" : "Conta solicitada"); }
     catch (e: any) { toast.error(e?.message || "Erro"); }
   }
 
   async function submit() {
     setSending(true);
     try {
-      const r = await oFn({ data: { restaurant_id: restaurant.id, table_id: table.id, observacao_geral: obs || null,
+      const r = await oFn({ data: { restaurant_id: restaurant!.id, table_id: table!.id, observacao_geral: obs || null,
         items: cart.map((c) => ({ ...c, observacao: null })) } });
       setDone({ numero: r.numero_pedido });
       setCart([]); setObs(""); setOpenCart(false);
