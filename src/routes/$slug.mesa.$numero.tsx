@@ -1,12 +1,12 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { fmtBRL, DAY_INDEX_TO_KEY } from "@/lib/format";
-import { Search, Plus, Minus, X, Bell, ChefHat, Loader2, ShoppingCart, CheckCircle2 } from "lucide-react";
+import { Search, Plus, Minus, X, Bell, ChefHat, Loader2, ShoppingCart, CheckCircle2, Star } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/$slug/mesa/$numero")({ component: CustomerMenu });
@@ -22,8 +22,9 @@ function CustomerMenu() {
   const [showCart, setShowCart] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [obsGeral, setObsGeral] = useState("");
-  const [confirmed, setConfirmed] = useState<{ numero: number; total: number } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ id: string; numero: number; total: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const qc = useQueryClient();
 
   const { data, isLoading } = useQuery({
     queryKey: ["public-menu", slug, numeroMesa],
