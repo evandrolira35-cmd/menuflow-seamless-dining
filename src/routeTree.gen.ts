@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SuperAdminLoginRouteImport } from './routes/super-admin.login'
+import { Route as SuperAdminFinanceiroRouteImport } from './routes/super-admin.financeiro'
 import { Route as SuperAdminDashboardRouteImport } from './routes/super-admin.dashboard'
 import { Route as CozinhaSlugRouteImport } from './routes/cozinha.$slug'
 import { Route as AdminTablesRouteImport } from './routes/admin.tables'
@@ -32,6 +33,11 @@ const IndexRoute = IndexRouteImport.update({
 const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
   id: '/super-admin/login',
   path: '/super-admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuperAdminFinanceiroRoute = SuperAdminFinanceiroRouteImport.update({
+  id: '/super-admin/financeiro',
+  path: '/super-admin/financeiro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuperAdminDashboardRoute = SuperAdminDashboardRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/admin/tables': typeof AdminTablesRoute
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
+  '/super-admin/financeiro': typeof SuperAdminFinanceiroRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
 }
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/admin/tables': typeof AdminTablesRoute
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
+  '/super-admin/financeiro': typeof SuperAdminFinanceiroRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
 }
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/admin/tables': typeof AdminTablesRoute
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
+  '/super-admin/financeiro': typeof SuperAdminFinanceiroRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
   '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
 }
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/admin/tables'
     | '/cozinha/$slug'
     | '/super-admin/dashboard'
+    | '/super-admin/financeiro'
     | '/super-admin/login'
     | '/$slug/mesa/$numero'
   fileRoutesByTo: FileRoutesByTo
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/admin/tables'
     | '/cozinha/$slug'
     | '/super-admin/dashboard'
+    | '/super-admin/financeiro'
     | '/super-admin/login'
     | '/$slug/mesa/$numero'
   id:
@@ -191,6 +202,7 @@ export interface FileRouteTypes {
     | '/admin/tables'
     | '/cozinha/$slug'
     | '/super-admin/dashboard'
+    | '/super-admin/financeiro'
     | '/super-admin/login'
     | '/$slug/mesa/$numero'
   fileRoutesById: FileRoutesById
@@ -208,6 +220,7 @@ export interface RootRouteChildren {
   AdminTablesRoute: typeof AdminTablesRoute
   CozinhaSlugRoute: typeof CozinhaSlugRoute
   SuperAdminDashboardRoute: typeof SuperAdminDashboardRoute
+  SuperAdminFinanceiroRoute: typeof SuperAdminFinanceiroRoute
   SuperAdminLoginRoute: typeof SuperAdminLoginRoute
   SlugMesaNumeroRoute: typeof SlugMesaNumeroRoute
 }
@@ -226,6 +239,13 @@ declare module '@tanstack/react-router' {
       path: '/super-admin/login'
       fullPath: '/super-admin/login'
       preLoaderRoute: typeof SuperAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/super-admin/financeiro': {
+      id: '/super-admin/financeiro'
+      path: '/super-admin/financeiro'
+      fullPath: '/super-admin/financeiro'
+      preLoaderRoute: typeof SuperAdminFinanceiroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/super-admin/dashboard': {
@@ -328,19 +348,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminTablesRoute: AdminTablesRoute,
   CozinhaSlugRoute: CozinhaSlugRoute,
   SuperAdminDashboardRoute: SuperAdminDashboardRoute,
+  SuperAdminFinanceiroRoute: SuperAdminFinanceiroRoute,
   SuperAdminLoginRoute: SuperAdminLoginRoute,
   SlugMesaNumeroRoute: SlugMesaNumeroRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
