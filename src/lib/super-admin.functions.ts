@@ -159,10 +159,10 @@ export const updateRestaurant = createServerFn({ method: "POST" })
     await assertSuperAdmin((context as any).supabase, (context as any).userId);
     const sb = admin();
     const isBasico = data.patch.plano === "basico";
-    const { error } = await sb.from("restaurants").update(data.patch).eq("id", data.id);
+    const { error } = await sb.from("restaurants").update(data.patch as any).eq("id", data.id);
     if (error) throw new Response(error.message, { status: 500 });
     if (data.features) {
-      const f = { ...data.features };
+      const f: any = { ...data.features };
       if (isBasico) { f.pedido_direto = false; f.painel_cozinha = false; }
       await sb.from("features").update(f).eq("restaurant_id", data.id);
     }
