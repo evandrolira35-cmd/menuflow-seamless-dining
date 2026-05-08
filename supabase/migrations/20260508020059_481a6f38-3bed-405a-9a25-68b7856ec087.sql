@@ -1,1 +1,0 @@
-INSERT INTO public.profiles (id, role, email, nome) VALUES ('56a1bf22-31e1-4aa1-ae4c-3c2f1977e5b0', 'super_admin', 'evandrolira35@gmail.com', 'Evandro') ON CONFLICT (id) DO UPDATE SET role='super_admin', email=EXCLUDED.email;
