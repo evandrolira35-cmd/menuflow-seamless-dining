@@ -83,7 +83,9 @@ function CustomerMenu() {
   };
 
   const callWaiter = async () => {
-    // simple notification: insert a "system" order? Or just toast for now
+    if (!data?.tbl) return;
+    const { error } = await supabase.from("waiter_calls").insert({ restaurant_id: r.id, table_id: data.tbl.id });
+    if (error) return toast.error(error.message);
     toast.success("Garçom chamado! Aguarde na mesa.");
   };
 
@@ -99,23 +101,22 @@ function CustomerMenu() {
     setSubmitting(false);
     if (error) return toast.error(error.message);
     const out = res as any;
-    setConfirmed({ numero: out.numero_pedido, total: out.total });
+    setConfirmed({ id: out.order_id, numero: out.numero_pedido, total: out.total });
     setCart([]); setObsGeral(""); setShowCart(false);
   };
 
+  // realtime: refresh menu when products change
+  useEffect(() => {
+    if (!r?.id) return;
+    const ch = supabase.channel(`menu-${r.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "products", filter: `restaurant_id=eq.${r.id}` },
+        () => qc.invalidateQueries({ queryKey: ["public-menu", slug, numeroMesa] }))
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [r?.id, qc, slug, numeroMesa]);
+
   if (confirmed) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-6">
-        <div className="w-full max-w-sm rounded-lg border bg-card p-8 text-center">
-          <CheckCircle2 className="mx-auto h-16 w-16 text-success animate-in zoom-in" />
-          <h1 className="mt-4 text-2xl font-bold">Pedido confirmado!</h1>
-          <div className="mt-4 text-5xl font-black text-primary">#{confirmed.numero}</div>
-          <div className="mt-2 text-lg font-semibold">{fmtBRL(confirmed.total)}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Aguardando preparo</div>
-          <Button className="mt-6 w-full" onClick={() => setConfirmed(null)}>Fazer novo pedido</Button>
-        </div>
-      </div>
-    );
+    return <Confirmation confirmed={confirmed} restaurantId={r.id} canRate={!!data.feat?.avaliacao} onClose={() => setConfirmed(null)} />;
   }
 
   return (
