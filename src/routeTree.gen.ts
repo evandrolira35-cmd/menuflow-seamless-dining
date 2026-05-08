@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SuperAdminIndexRouteImport } from './routes/super-admin.index'
+import { Route as SlugIndexRouteImport } from './routes/$slug.index'
 import { Route as SuperAdminLoginRouteImport } from './routes/super-admin.login'
 import { Route as AdminRelatoriosRouteImport } from './routes/admin.relatorios'
 import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
@@ -31,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 const SuperAdminIndexRoute = SuperAdminIndexRouteImport.update({
   id: '/super-admin/',
   path: '/super-admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugIndexRoute = SlugIndexRouteImport.update({
+  id: '/$slug/',
+  path: '/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug/': typeof SlugIndexRoute
   '/super-admin/': typeof SuperAdminIndexRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
   '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug': typeof SlugIndexRoute
   '/super-admin': typeof SuperAdminIndexRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
   '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug/': typeof SlugIndexRoute
   '/super-admin/': typeof SuperAdminIndexRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
   '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/admin/pedidos'
     | '/admin/relatorios'
     | '/super-admin/login'
+    | '/$slug/'
     | '/super-admin/'
     | '/super-admin/restaurantes/$id'
     | '/super-admin/restaurantes/novo'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/admin/pedidos'
     | '/admin/relatorios'
     | '/super-admin/login'
+    | '/$slug'
     | '/super-admin'
     | '/super-admin/restaurantes/$id'
     | '/super-admin/restaurantes/novo'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/admin/pedidos'
     | '/admin/relatorios'
     | '/super-admin/login'
+    | '/$slug/'
     | '/super-admin/'
     | '/super-admin/restaurantes/$id'
     | '/super-admin/restaurantes/novo'
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   AdminPedidosRoute: typeof AdminPedidosRoute
   AdminRelatoriosRoute: typeof AdminRelatoriosRoute
   SuperAdminLoginRoute: typeof SuperAdminLoginRoute
+  SlugIndexRoute: typeof SlugIndexRoute
   SuperAdminIndexRoute: typeof SuperAdminIndexRoute
   SuperAdminRestaurantesIdRoute: typeof SuperAdminRestaurantesIdRoute
   SuperAdminRestaurantesNovoRoute: typeof SuperAdminRestaurantesNovoRoute
@@ -216,6 +229,13 @@ declare module '@tanstack/react-router' {
       path: '/super-admin'
       fullPath: '/super-admin/'
       preLoaderRoute: typeof SuperAdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/': {
+      id: '/$slug/'
+      path: '/$slug'
+      fullPath: '/$slug/'
+      preLoaderRoute: typeof SlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/super-admin/login': {
@@ -308,6 +328,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminPedidosRoute: AdminPedidosRoute,
   AdminRelatoriosRoute: AdminRelatoriosRoute,
   SuperAdminLoginRoute: SuperAdminLoginRoute,
+  SlugIndexRoute: SlugIndexRoute,
   SuperAdminIndexRoute: SuperAdminIndexRoute,
   SuperAdminRestaurantesIdRoute: SuperAdminRestaurantesIdRoute,
   SuperAdminRestaurantesNovoRoute: SuperAdminRestaurantesNovoRoute,
@@ -316,3 +337,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
