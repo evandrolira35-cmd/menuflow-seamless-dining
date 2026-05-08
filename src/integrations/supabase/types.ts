@@ -14,16 +14,436 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      categories: {
+        Row: {
+          created_at: string
+          icone: string
+          id: string
+          nome: string
+          ordem: number
+          restaurant_id: string
+        }
+        Insert: {
+          created_at?: string
+          icone?: string
+          id?: string
+          nome: string
+          ordem?: number
+          restaurant_id: string
+        }
+        Update: {
+          created_at?: string
+          icone?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      features: {
+        Row: {
+          avaliacao: boolean
+          chamar_garcom: boolean
+          id: string
+          painel_cozinha: boolean
+          pedido_direto: boolean
+          percentual_taxa: number
+          restaurant_id: string
+          taxa_servico: boolean
+        }
+        Insert: {
+          avaliacao?: boolean
+          chamar_garcom?: boolean
+          id?: string
+          painel_cozinha?: boolean
+          pedido_direto?: boolean
+          percentual_taxa?: number
+          restaurant_id: string
+          taxa_servico?: boolean
+        }
+        Update: {
+          avaliacao?: boolean
+          chamar_garcom?: boolean
+          id?: string
+          painel_cozinha?: boolean
+          pedido_direto?: boolean
+          percentual_taxa?: number
+          restaurant_id?: string
+          taxa_servico?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "features_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: true
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_counters: {
+        Row: {
+          last_number: number
+          restaurant_id: string
+        }
+        Insert: {
+          last_number?: number
+          restaurant_id: string
+        }
+        Update: {
+          last_number?: number
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_counters_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: true
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          id: string
+          nome_produto: string
+          observacao: string | null
+          order_id: string
+          preco_unitario: number
+          product_id: string | null
+          quantidade: number
+          subtotal: number
+        }
+        Insert: {
+          id?: string
+          nome_produto: string
+          observacao?: string | null
+          order_id: string
+          preco_unitario: number
+          product_id?: string | null
+          quantidade: number
+          subtotal: number
+        }
+        Update: {
+          id?: string
+          nome_produto?: string
+          observacao?: string | null
+          order_id?: string
+          preco_unitario?: number
+          product_id?: string | null
+          quantidade?: number
+          subtotal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          id: string
+          numero_pedido: number
+          observacao_geral: string | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          table_id: string | null
+          taxa: number
+          total: number
+          visualizado: boolean
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          numero_pedido: number
+          observacao_geral?: string | null
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["order_status"]
+          subtotal?: number
+          table_id?: string | null
+          taxa?: number
+          total?: number
+          visualizado?: boolean
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          numero_pedido?: number
+          observacao_geral?: string | null
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["order_status"]
+          subtotal?: number
+          table_id?: string | null
+          taxa?: number
+          total?: number
+          visualizado?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_table_id_fkey"
+            columns: ["table_id"]
+            isOneToOne: false
+            referencedRelation: "tables"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          descricao: string | null
+          disponivel: boolean
+          foto_url: string | null
+          id: string
+          nome: string
+          ordem: number
+          preco: number
+          restaurant_id: string
+          tag: Database["public"]["Enums"]["product_tag"]
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          disponivel?: boolean
+          foto_url?: string | null
+          id?: string
+          nome: string
+          ordem?: number
+          preco?: number
+          restaurant_id: string
+          tag?: Database["public"]["Enums"]["product_tag"]
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          disponivel?: boolean
+          foto_url?: string | null
+          id?: string
+          nome?: string
+          ordem?: number
+          preco?: number
+          restaurant_id?: string
+          tag?: Database["public"]["Enums"]["product_tag"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      restaurants: {
+        Row: {
+          cidade: string | null
+          cnpj: string | null
+          cor_primaria: string
+          cor_secundaria: string
+          created_at: string
+          dias_funcionamento: string[]
+          email_proprietario: string | null
+          endereco: string | null
+          estado: string | null
+          horario_abertura: string | null
+          horario_fechamento: string | null
+          id: string
+          informacoes_rodape: string | null
+          logo_url: string | null
+          mensagem_boas_vindas: string | null
+          nome: string
+          plano: Database["public"]["Enums"]["restaurant_plan"]
+          slug: string
+          status: Database["public"]["Enums"]["restaurant_status"]
+          telefone: string | null
+          tempo_medio_preparo: number | null
+        }
+        Insert: {
+          cidade?: string | null
+          cnpj?: string | null
+          cor_primaria?: string
+          cor_secundaria?: string
+          created_at?: string
+          dias_funcionamento?: string[]
+          email_proprietario?: string | null
+          endereco?: string | null
+          estado?: string | null
+          horario_abertura?: string | null
+          horario_fechamento?: string | null
+          id?: string
+          informacoes_rodape?: string | null
+          logo_url?: string | null
+          mensagem_boas_vindas?: string | null
+          nome: string
+          plano?: Database["public"]["Enums"]["restaurant_plan"]
+          slug: string
+          status?: Database["public"]["Enums"]["restaurant_status"]
+          telefone?: string | null
+          tempo_medio_preparo?: number | null
+        }
+        Update: {
+          cidade?: string | null
+          cnpj?: string | null
+          cor_primaria?: string
+          cor_secundaria?: string
+          created_at?: string
+          dias_funcionamento?: string[]
+          email_proprietario?: string | null
+          endereco?: string | null
+          estado?: string | null
+          horario_abertura?: string | null
+          horario_fechamento?: string | null
+          id?: string
+          informacoes_rodape?: string | null
+          logo_url?: string | null
+          mensagem_boas_vindas?: string | null
+          nome?: string
+          plano?: Database["public"]["Enums"]["restaurant_plan"]
+          slug?: string
+          status?: Database["public"]["Enums"]["restaurant_status"]
+          telefone?: string | null
+          tempo_medio_preparo?: number | null
+        }
+        Relationships: []
+      }
+      tables: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          id: string
+          numero: number
+          qr_code_url: string | null
+          restaurant_id: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          numero: number
+          qr_code_url?: string | null
+          restaurant_id: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          numero?: number
+          qr_code_url?: string | null
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tables_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          restaurant_id: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          restaurant_id?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          restaurant_id?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_order: {
+        Args: {
+          _items: Json
+          _observacao_geral?: string
+          _restaurant_id: string
+          _table_id: string
+        }
+        Returns: Json
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      user_restaurant_id: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "super_admin" | "restaurant_admin" | "cozinha"
+      order_status: "novo" | "em_preparo" | "pronto" | "entregue" | "cancelado"
+      product_tag: "nenhuma" | "popular" | "novo" | "vegano" | "light" | "chef"
+      restaurant_plan: "basico" | "completo"
+      restaurant_status: "ativo" | "bloqueado"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +570,12 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["super_admin", "restaurant_admin", "cozinha"],
+      order_status: ["novo", "em_preparo", "pronto", "entregue", "cancelado"],
+      product_tag: ["nenhuma", "popular", "novo", "vegano", "light", "chef"],
+      restaurant_plan: ["basico", "completo"],
+      restaurant_status: ["ativo", "bloqueado"],
+    },
   },
 } as const
