@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SuperAdminLoginRouteImport } from './routes/super-admin.login'
 import { Route as SuperAdminDashboardRouteImport } from './routes/super-admin.dashboard'
+import { Route as CozinhaSlugRouteImport } from './routes/cozinha.$slug'
 import { Route as AdminTablesRouteImport } from './routes/admin.tables'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
@@ -20,6 +21,7 @@ import { Route as AdminMenuRouteImport } from './routes/admin.menu'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as SlugMesaNumeroRouteImport } from './routes/$slug.mesa.$numero'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,6 +36,11 @@ const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
 const SuperAdminDashboardRoute = SuperAdminDashboardRouteImport.update({
   id: '/super-admin/dashboard',
   path: '/super-admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CozinhaSlugRoute = CozinhaSlugRouteImport.update({
+  id: '/cozinha/$slug',
+  path: '/cozinha/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminTablesRoute = AdminTablesRouteImport.update({
@@ -76,6 +83,11 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   path: '/admin/categories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SlugMesaNumeroRoute = SlugMesaNumeroRouteImport.update({
+  id: '/$slug/mesa/$numero',
+  path: '/$slug/mesa/$numero',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -87,8 +99,10 @@ export interface FileRoutesByFullPath {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/tables': typeof AdminTablesRoute
+  '/cozinha/$slug': typeof CozinhaSlugRoute
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -100,8 +114,10 @@ export interface FileRoutesByTo {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/tables': typeof AdminTablesRoute
+  '/cozinha/$slug': typeof CozinhaSlugRoute
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -114,8 +130,10 @@ export interface FileRoutesById {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/tables': typeof AdminTablesRoute
+  '/cozinha/$slug': typeof CozinhaSlugRoute
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -129,8 +147,10 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/admin/settings'
     | '/admin/tables'
+    | '/cozinha/$slug'
     | '/super-admin/dashboard'
     | '/super-admin/login'
+    | '/$slug/mesa/$numero'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -142,8 +162,10 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/admin/settings'
     | '/admin/tables'
+    | '/cozinha/$slug'
     | '/super-admin/dashboard'
     | '/super-admin/login'
+    | '/$slug/mesa/$numero'
   id:
     | '__root__'
     | '/'
@@ -155,8 +177,10 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/admin/settings'
     | '/admin/tables'
+    | '/cozinha/$slug'
     | '/super-admin/dashboard'
     | '/super-admin/login'
+    | '/$slug/mesa/$numero'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -169,8 +193,10 @@ export interface RootRouteChildren {
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminTablesRoute: typeof AdminTablesRoute
+  CozinhaSlugRoute: typeof CozinhaSlugRoute
   SuperAdminDashboardRoute: typeof SuperAdminDashboardRoute
   SuperAdminLoginRoute: typeof SuperAdminLoginRoute
+  SlugMesaNumeroRoute: typeof SlugMesaNumeroRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -194,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/super-admin/dashboard'
       fullPath: '/super-admin/dashboard'
       preLoaderRoute: typeof SuperAdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cozinha/$slug': {
+      id: '/cozinha/$slug'
+      path: '/cozinha/$slug'
+      fullPath: '/cozinha/$slug'
+      preLoaderRoute: typeof CozinhaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/tables': {
@@ -252,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$slug/mesa/$numero': {
+      id: '/$slug/mesa/$numero'
+      path: '/$slug/mesa/$numero'
+      fullPath: '/$slug/mesa/$numero'
+      preLoaderRoute: typeof SlugMesaNumeroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -265,8 +305,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminReportsRoute: AdminReportsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminTablesRoute: AdminTablesRoute,
+  CozinhaSlugRoute: CozinhaSlugRoute,
   SuperAdminDashboardRoute: SuperAdminDashboardRoute,
   SuperAdminLoginRoute: SuperAdminLoginRoute,
+  SlugMesaNumeroRoute: SlugMesaNumeroRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
