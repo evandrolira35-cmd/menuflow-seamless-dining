@@ -108,7 +108,7 @@ function Page() {
       )}
       {openProd && (
         <Modal onClose={() => setOpenProd(null)} title={openProd.id ? "Editar produto" : "Novo produto"}>
-          <ProductForm value={openProd} categories={categories} restaurantId={r?.restaurant?.id} onSave={async (v) => {
+          <ProductForm value={openProd} categories={categories} restaurantId={r?.restaurant?.id} onSave={async (v: any) => {
             await upP({ data: v }); toast.success("Produto salvo"); qc.invalidateQueries({ queryKey: ["prods"] }); setOpenProd(null);
           }} />
         </Modal>
