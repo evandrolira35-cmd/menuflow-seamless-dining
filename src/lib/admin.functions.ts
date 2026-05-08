@@ -95,10 +95,15 @@ export const deleteRestaurant = createServerFn({ method: "POST" })
   });
 
 export const promoteSuperAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: { setup_token: string }) => d)
-  .handler(async ({ data, context }) => {
-    // Bootstrap: only allowed if no super admin exists yet, OR with a static token
+  .inputValidator((d: { setup_token: string; access_token: string }) => d)
+  .handler(async ({ data }) => {
+    // Validate the user's access token directly via admin client
+    const { data: userData, error: userErr } = await supabaseAdmin.auth.getUser(data.access_token);
+    if (userErr || !userData?.user) {
+      throw new Response("Unauthorized", { status: 401 });
+    }
+    const userId = userData.user.id;
+
     const { count } = await supabaseAdmin
       .from("user_roles")
       .select("*", { count: "exact", head: true })
@@ -109,6 +114,6 @@ export const promoteSuperAdmin = createServerFn({ method: "POST" })
     }
     await supabaseAdmin
       .from("user_roles")
-      .insert({ user_id: context.userId, role: "super_admin", restaurant_id: null });
+      .insert({ user_id: userId, role: "super_admin", restaurant_id: null });
     return { ok: true };
   });

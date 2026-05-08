@@ -54,7 +54,10 @@ function SALogin() {
   const onPromote = async () => {
     setLoading(true);
     try {
-      await promote({ data: { setup_token: setupToken } });
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess.session?.access_token;
+      if (!token) throw new Error("Faça login antes de promover.");
+      await promote({ data: { setup_token: setupToken, access_token: token } });
       await refreshRoles();
       toast.success("Promovido a super admin!");
       navigate({ to: "/super-admin/dashboard" });
