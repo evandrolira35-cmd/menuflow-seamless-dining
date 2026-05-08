@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth-context";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Utensils, LogOut, Loader2 } from "lucide-react";
+import { Plus, Search, Utensils, LogOut, Loader2, DollarSign } from "lucide-react";
 import { fmtBRL, PLAN_PRICE } from "@/lib/format";
 import { toast } from "sonner";
 import { RestaurantForm } from "@/components/super-admin/restaurant-form";
@@ -83,9 +83,14 @@ function SADashboard() {
             <span className="font-bold">MenuFlow</span>
             <span className="ml-2 rounded-md bg-primary-light px-2 py-0.5 text-xs font-medium text-primary border border-primary-border">Super Admin</span>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => signOut().then(() => navigate({ to: "/super-admin/login" }))}>
-            <LogOut className="h-4 w-4" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Link to="/super-admin/financeiro">
+              <Button variant="secondary" size="sm"><DollarSign className="mr-1 h-4 w-4" /> Financeiro</Button>
+            </Link>
+            <Button variant="ghost" size="sm" onClick={() => signOut().then(() => navigate({ to: "/super-admin/login" }))}>
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       </header>
 
