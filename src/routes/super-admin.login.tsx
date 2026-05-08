@@ -70,55 +70,37 @@ function SuperAdminLogin() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center gap-2 font-bold text-lg justify-center mb-8">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          [NOME]
-        </Link>
+      <div className="w-full max-w-sm">
         <div className="rounded-2xl border bg-card p-8 shadow-sm">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
-            <Lock className="h-3.5 w-3.5" /> Área restrita
+          <div className="flex justify-center mb-6">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <Lock className="h-5 w-5" />
+            </span>
           </div>
-          <h1 className="text-2xl font-bold">{mode === "login" ? "Super admin" : "Configurar super admin"}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {mode === "login" ? "Entre para gerenciar os restaurantes." : "Cadastre o primeiro super administrador."}
-          </p>
+          <h1 className="text-xl font-semibold text-center">
+            {mode === "login" ? "Entrar" : "Configuração inicial"}
+          </h1>
 
           <form onSubmit={mode === "login" ? onLogin : onSetup} className="mt-6 space-y-4">
-            <Field icon={Mail} type="email" placeholder="E-mail" value={email} onChange={setEmail} required />
-            <Field icon={KeyRound} type="password" placeholder="Senha" value={pwd} onChange={setPwd} required minLength={8} />
+            <Field icon={Mail} type="email" placeholder="E-mail" value={email} onChange={setEmail} required autoComplete="email" />
+            <Field icon={KeyRound} type="password" placeholder="Senha" value={pwd} onChange={setPwd} required minLength={8} autoComplete="current-password" />
             {mode === "setup" && (
-              <Field icon={Lock} type="password" placeholder="Token de configuração" value={token} onChange={setToken} required />
+              <Field icon={Lock} type="password" placeholder="Token" value={token} onChange={setToken} required />
             )}
             <button disabled={loading} className="w-full inline-flex justify-center items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground font-semibold py-3 rounded-lg transition disabled:opacity-50">
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === "login" ? "Entrar" : "Criar super admin"}
+              {mode === "login" ? "Entrar" : "Concluir"}
             </button>
           </form>
 
           {setupAvailable && (
             <button onClick={() => setMode(mode === "login" ? "setup" : "login")}
-              className="mt-4 w-full text-sm text-muted-foreground hover:text-primary transition">
-              {mode === "login" ? "Criar primeiro super admin" : "Já tenho conta"}
+              className="mt-4 w-full text-xs text-muted-foreground/60 hover:text-muted-foreground transition">
+              {mode === "login" ? "·" : "voltar"}
             </button>
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Field({ icon: Icon, ...props }: any) {
-  return (
-    <div className="relative">
-      <Icon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-      <input
-        {...props}
-        onChange={(e) => props.onChange(e.target.value)}
-        className="w-full pl-10 pr-3 py-3 rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm"
-      />
     </div>
   );
 }
