@@ -1,0 +1,3 @@
+export function renderErrorPage(): string {
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>Erro</title><meta name="viewport" content="width=device-width,initial-scale=1"/><style>body{font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}div{text-align:center;padding:24px}h1{font-size:28px;margin:0 0 8px}p{color:#475569;margin:0 0 16px}a{color:#ea580c;text-decoration:none;font-weight:600}</style></head><body><div><h1>Algo deu errado</h1><p>Tente recarregar a página.</p><a href="/">Voltar ao início</a></div></body></html>`;
+}
