@@ -8,6 +8,11 @@ import {
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
+import { installServerFnAuth } from "@/lib/server-fn-auth";
+
+if (typeof window !== "undefined") {
+  installServerFnAuth();
+}
 
 import appCss from "../styles.css?url";
 
