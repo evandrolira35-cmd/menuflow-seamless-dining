@@ -275,6 +275,33 @@ export type Database = {
           },
         ]
       }
+      ratings: {
+        Row: {
+          comentario: string | null
+          created_at: string
+          id: string
+          nota: number
+          order_id: string
+          restaurant_id: string
+        }
+        Insert: {
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          nota: number
+          order_id: string
+          restaurant_id: string
+        }
+        Update: {
+          comentario?: string | null
+          created_at?: string
+          id?: string
+          nota?: number
+          order_id?: string
+          restaurant_id?: string
+        }
+        Relationships: []
+      }
       restaurants: {
         Row: {
           cidade: string | null
@@ -413,6 +440,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      waiter_calls: {
+        Row: {
+          attended_at: string | null
+          created_at: string
+          id: string
+          restaurant_id: string
+          status: string
+          table_id: string
+        }
+        Insert: {
+          attended_at?: string | null
+          created_at?: string
+          id?: string
+          restaurant_id: string
+          status?: string
+          table_id: string
+        }
+        Update: {
+          attended_at?: string | null
+          created_at?: string
+          id?: string
+          restaurant_id?: string
+          status?: string
+          table_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
