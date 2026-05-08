@@ -147,7 +147,7 @@ function Page() {
 function Section({ title, children }: any) {
   return <div className="rounded-xl border bg-card p-5 space-y-4"><h3 className="font-semibold">{title}</h3>{children}</div>;
 }
-function Field({ label, value, onChange, type = "text" }: any) {
+function Field({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (v: string) => void; type?: string }) {
   return (
     <div>
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
