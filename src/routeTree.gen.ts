@@ -10,24 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SuperAdminIndexRouteImport } from './routes/super-admin.index'
 import { Route as SuperAdminLoginRouteImport } from './routes/super-admin.login'
-import { Route as SuperAdminFinanceiroRouteImport } from './routes/super-admin.financeiro'
-import { Route as SuperAdminDashboardRouteImport } from './routes/super-admin.dashboard'
-import { Route as CozinhaSlugRouteImport } from './routes/cozinha.$slug'
-import { Route as AdminTablesRouteImport } from './routes/admin.tables'
-import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
-import { Route as AdminReportsRouteImport } from './routes/admin.reports'
-import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
-import { Route as AdminMenuRouteImport } from './routes/admin.menu'
-import { Route as AdminLoginRouteImport } from './routes/admin.login'
-import { Route as AdminHistoryRouteImport } from './routes/admin.history'
-import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
-import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
-import { Route as SlugMesaNumeroRouteImport } from './routes/$slug.mesa.$numero'
+import { Route as SuperAdminRestaurantesIndexRouteImport } from './routes/super-admin.restaurantes.index'
+import { Route as SuperAdminRestaurantesNovoRouteImport } from './routes/super-admin.restaurantes.novo'
+import { Route as SuperAdminRestaurantesIdRouteImport } from './routes/super-admin.restaurantes.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuperAdminIndexRoute = SuperAdminIndexRouteImport.update({
+  id: '/super-admin/',
+  path: '/super-admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
@@ -35,194 +31,84 @@ const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
   path: '/super-admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SuperAdminFinanceiroRoute = SuperAdminFinanceiroRouteImport.update({
-  id: '/super-admin/financeiro',
-  path: '/super-admin/financeiro',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SuperAdminDashboardRoute = SuperAdminDashboardRouteImport.update({
-  id: '/super-admin/dashboard',
-  path: '/super-admin/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CozinhaSlugRoute = CozinhaSlugRouteImport.update({
-  id: '/cozinha/$slug',
-  path: '/cozinha/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminTablesRoute = AdminTablesRouteImport.update({
-  id: '/admin/tables',
-  path: '/admin/tables',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminSettingsRoute = AdminSettingsRouteImport.update({
-  id: '/admin/settings',
-  path: '/admin/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminReportsRoute = AdminReportsRouteImport.update({
-  id: '/admin/reports',
-  path: '/admin/reports',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminOrdersRoute = AdminOrdersRouteImport.update({
-  id: '/admin/orders',
-  path: '/admin/orders',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminMenuRoute = AdminMenuRouteImport.update({
-  id: '/admin/menu',
-  path: '/admin/menu',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin/login',
-  path: '/admin/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminHistoryRoute = AdminHistoryRouteImport.update({
-  id: '/admin/history',
-  path: '/admin/history',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminDashboardRoute = AdminDashboardRouteImport.update({
-  id: '/admin/dashboard',
-  path: '/admin/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
-  id: '/admin/categories',
-  path: '/admin/categories',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SlugMesaNumeroRoute = SlugMesaNumeroRouteImport.update({
-  id: '/$slug/mesa/$numero',
-  path: '/$slug/mesa/$numero',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const SuperAdminRestaurantesIndexRoute =
+  SuperAdminRestaurantesIndexRouteImport.update({
+    id: '/super-admin/restaurantes/',
+    path: '/super-admin/restaurantes/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SuperAdminRestaurantesNovoRoute =
+  SuperAdminRestaurantesNovoRouteImport.update({
+    id: '/super-admin/restaurantes/novo',
+    path: '/super-admin/restaurantes/novo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SuperAdminRestaurantesIdRoute =
+  SuperAdminRestaurantesIdRouteImport.update({
+    id: '/super-admin/restaurantes/$id',
+    path: '/super-admin/restaurantes/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin/categories': typeof AdminCategoriesRoute
-  '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/history': typeof AdminHistoryRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/menu': typeof AdminMenuRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/reports': typeof AdminReportsRoute
-  '/admin/settings': typeof AdminSettingsRoute
-  '/admin/tables': typeof AdminTablesRoute
-  '/cozinha/$slug': typeof CozinhaSlugRoute
-  '/super-admin/dashboard': typeof SuperAdminDashboardRoute
-  '/super-admin/financeiro': typeof SuperAdminFinanceiroRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
-  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
+  '/super-admin/': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
+  '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
+  '/super-admin/restaurantes/': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin/categories': typeof AdminCategoriesRoute
-  '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/history': typeof AdminHistoryRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/menu': typeof AdminMenuRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/reports': typeof AdminReportsRoute
-  '/admin/settings': typeof AdminSettingsRoute
-  '/admin/tables': typeof AdminTablesRoute
-  '/cozinha/$slug': typeof CozinhaSlugRoute
-  '/super-admin/dashboard': typeof SuperAdminDashboardRoute
-  '/super-admin/financeiro': typeof SuperAdminFinanceiroRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
-  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
+  '/super-admin': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
+  '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
+  '/super-admin/restaurantes': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin/categories': typeof AdminCategoriesRoute
-  '/admin/dashboard': typeof AdminDashboardRoute
-  '/admin/history': typeof AdminHistoryRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/menu': typeof AdminMenuRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/reports': typeof AdminReportsRoute
-  '/admin/settings': typeof AdminSettingsRoute
-  '/admin/tables': typeof AdminTablesRoute
-  '/cozinha/$slug': typeof CozinhaSlugRoute
-  '/super-admin/dashboard': typeof SuperAdminDashboardRoute
-  '/super-admin/financeiro': typeof SuperAdminFinanceiroRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
-  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
+  '/super-admin/': typeof SuperAdminIndexRoute
+  '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
+  '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
+  '/super-admin/restaurantes/': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/admin/categories'
-    | '/admin/dashboard'
-    | '/admin/history'
-    | '/admin/login'
-    | '/admin/menu'
-    | '/admin/orders'
-    | '/admin/reports'
-    | '/admin/settings'
-    | '/admin/tables'
-    | '/cozinha/$slug'
-    | '/super-admin/dashboard'
-    | '/super-admin/financeiro'
     | '/super-admin/login'
-    | '/$slug/mesa/$numero'
+    | '/super-admin/'
+    | '/super-admin/restaurantes/$id'
+    | '/super-admin/restaurantes/novo'
+    | '/super-admin/restaurantes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin/categories'
-    | '/admin/dashboard'
-    | '/admin/history'
-    | '/admin/login'
-    | '/admin/menu'
-    | '/admin/orders'
-    | '/admin/reports'
-    | '/admin/settings'
-    | '/admin/tables'
-    | '/cozinha/$slug'
-    | '/super-admin/dashboard'
-    | '/super-admin/financeiro'
     | '/super-admin/login'
-    | '/$slug/mesa/$numero'
+    | '/super-admin'
+    | '/super-admin/restaurantes/$id'
+    | '/super-admin/restaurantes/novo'
+    | '/super-admin/restaurantes'
   id:
     | '__root__'
     | '/'
-    | '/admin/categories'
-    | '/admin/dashboard'
-    | '/admin/history'
-    | '/admin/login'
-    | '/admin/menu'
-    | '/admin/orders'
-    | '/admin/reports'
-    | '/admin/settings'
-    | '/admin/tables'
-    | '/cozinha/$slug'
-    | '/super-admin/dashboard'
-    | '/super-admin/financeiro'
     | '/super-admin/login'
-    | '/$slug/mesa/$numero'
+    | '/super-admin/'
+    | '/super-admin/restaurantes/$id'
+    | '/super-admin/restaurantes/novo'
+    | '/super-admin/restaurantes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminCategoriesRoute: typeof AdminCategoriesRoute
-  AdminDashboardRoute: typeof AdminDashboardRoute
-  AdminHistoryRoute: typeof AdminHistoryRoute
-  AdminLoginRoute: typeof AdminLoginRoute
-  AdminMenuRoute: typeof AdminMenuRoute
-  AdminOrdersRoute: typeof AdminOrdersRoute
-  AdminReportsRoute: typeof AdminReportsRoute
-  AdminSettingsRoute: typeof AdminSettingsRoute
-  AdminTablesRoute: typeof AdminTablesRoute
-  CozinhaSlugRoute: typeof CozinhaSlugRoute
-  SuperAdminDashboardRoute: typeof SuperAdminDashboardRoute
-  SuperAdminFinanceiroRoute: typeof SuperAdminFinanceiroRoute
   SuperAdminLoginRoute: typeof SuperAdminLoginRoute
-  SlugMesaNumeroRoute: typeof SlugMesaNumeroRoute
+  SuperAdminIndexRoute: typeof SuperAdminIndexRoute
+  SuperAdminRestaurantesIdRoute: typeof SuperAdminRestaurantesIdRoute
+  SuperAdminRestaurantesNovoRoute: typeof SuperAdminRestaurantesNovoRoute
+  SuperAdminRestaurantesIndexRoute: typeof SuperAdminRestaurantesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -234,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/super-admin/': {
+      id: '/super-admin/'
+      path: '/super-admin'
+      fullPath: '/super-admin/'
+      preLoaderRoute: typeof SuperAdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/super-admin/login': {
       id: '/super-admin/login'
       path: '/super-admin/login'
@@ -241,95 +134,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuperAdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/super-admin/financeiro': {
-      id: '/super-admin/financeiro'
-      path: '/super-admin/financeiro'
-      fullPath: '/super-admin/financeiro'
-      preLoaderRoute: typeof SuperAdminFinanceiroRouteImport
+    '/super-admin/restaurantes/': {
+      id: '/super-admin/restaurantes/'
+      path: '/super-admin/restaurantes'
+      fullPath: '/super-admin/restaurantes/'
+      preLoaderRoute: typeof SuperAdminRestaurantesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/super-admin/dashboard': {
-      id: '/super-admin/dashboard'
-      path: '/super-admin/dashboard'
-      fullPath: '/super-admin/dashboard'
-      preLoaderRoute: typeof SuperAdminDashboardRouteImport
+    '/super-admin/restaurantes/novo': {
+      id: '/super-admin/restaurantes/novo'
+      path: '/super-admin/restaurantes/novo'
+      fullPath: '/super-admin/restaurantes/novo'
+      preLoaderRoute: typeof SuperAdminRestaurantesNovoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cozinha/$slug': {
-      id: '/cozinha/$slug'
-      path: '/cozinha/$slug'
-      fullPath: '/cozinha/$slug'
-      preLoaderRoute: typeof CozinhaSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/tables': {
-      id: '/admin/tables'
-      path: '/admin/tables'
-      fullPath: '/admin/tables'
-      preLoaderRoute: typeof AdminTablesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/settings': {
-      id: '/admin/settings'
-      path: '/admin/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AdminSettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/reports': {
-      id: '/admin/reports'
-      path: '/admin/reports'
-      fullPath: '/admin/reports'
-      preLoaderRoute: typeof AdminReportsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/orders': {
-      id: '/admin/orders'
-      path: '/admin/orders'
-      fullPath: '/admin/orders'
-      preLoaderRoute: typeof AdminOrdersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/menu': {
-      id: '/admin/menu'
-      path: '/admin/menu'
-      fullPath: '/admin/menu'
-      preLoaderRoute: typeof AdminMenuRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/login': {
-      id: '/admin/login'
-      path: '/admin/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/history': {
-      id: '/admin/history'
-      path: '/admin/history'
-      fullPath: '/admin/history'
-      preLoaderRoute: typeof AdminHistoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/dashboard': {
-      id: '/admin/dashboard'
-      path: '/admin/dashboard'
-      fullPath: '/admin/dashboard'
-      preLoaderRoute: typeof AdminDashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/categories': {
-      id: '/admin/categories'
-      path: '/admin/categories'
-      fullPath: '/admin/categories'
-      preLoaderRoute: typeof AdminCategoriesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$slug/mesa/$numero': {
-      id: '/$slug/mesa/$numero'
-      path: '/$slug/mesa/$numero'
-      fullPath: '/$slug/mesa/$numero'
-      preLoaderRoute: typeof SlugMesaNumeroRouteImport
+    '/super-admin/restaurantes/$id': {
+      id: '/super-admin/restaurantes/$id'
+      path: '/super-admin/restaurantes/$id'
+      fullPath: '/super-admin/restaurantes/$id'
+      preLoaderRoute: typeof SuperAdminRestaurantesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -337,31 +160,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminCategoriesRoute: AdminCategoriesRoute,
-  AdminDashboardRoute: AdminDashboardRoute,
-  AdminHistoryRoute: AdminHistoryRoute,
-  AdminLoginRoute: AdminLoginRoute,
-  AdminMenuRoute: AdminMenuRoute,
-  AdminOrdersRoute: AdminOrdersRoute,
-  AdminReportsRoute: AdminReportsRoute,
-  AdminSettingsRoute: AdminSettingsRoute,
-  AdminTablesRoute: AdminTablesRoute,
-  CozinhaSlugRoute: CozinhaSlugRoute,
-  SuperAdminDashboardRoute: SuperAdminDashboardRoute,
-  SuperAdminFinanceiroRoute: SuperAdminFinanceiroRoute,
   SuperAdminLoginRoute: SuperAdminLoginRoute,
-  SlugMesaNumeroRoute: SlugMesaNumeroRoute,
+  SuperAdminIndexRoute: SuperAdminIndexRoute,
+  SuperAdminRestaurantesIdRoute: SuperAdminRestaurantesIdRoute,
+  SuperAdminRestaurantesNovoRoute: SuperAdminRestaurantesNovoRoute,
+  SuperAdminRestaurantesIndexRoute: SuperAdminRestaurantesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

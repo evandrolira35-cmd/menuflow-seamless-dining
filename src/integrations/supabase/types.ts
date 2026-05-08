@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_logs: {
+        Row: {
+          action: string
+          created_at: string
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          restaurant_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          restaurant_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          restaurant_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_logs_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           created_at: string
@@ -56,6 +94,7 @@ export type Database = {
           id: string
           painel_cozinha: boolean
           pedido_direto: boolean
+          pedir_conta: boolean
           percentual_taxa: number
           restaurant_id: string
           taxa_servico: boolean
@@ -66,6 +105,7 @@ export type Database = {
           id?: string
           painel_cozinha?: boolean
           pedido_direto?: boolean
+          pedir_conta?: boolean
           percentual_taxa?: number
           restaurant_id: string
           taxa_servico?: boolean
@@ -76,6 +116,7 @@ export type Database = {
           id?: string
           painel_cozinha?: boolean
           pedido_direto?: boolean
+          pedir_conta?: boolean
           percentual_taxa?: number
           restaurant_id?: string
           taxa_servico?: boolean
@@ -86,6 +127,51 @@ export type Database = {
             columns: ["restaurant_id"]
             isOneToOne: true
             referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          message: string | null
+          read: boolean
+          restaurant_id: string
+          table_id: string | null
+          type: Database["public"]["Enums"]["notification_type"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          read?: boolean
+          restaurant_id: string
+          table_id?: string | null
+          type: Database["public"]["Enums"]["notification_type"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          read?: boolean
+          restaurant_id?: string
+          table_id?: string | null
+          type?: Database["public"]["Enums"]["notification_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_table_id_fkey"
+            columns: ["table_id"]
+            isOneToOne: false
+            referencedRelation: "tables"
             referencedColumns: ["id"]
           },
         ]
@@ -173,7 +259,6 @@ export type Database = {
           table_id: string | null
           taxa: number
           total: number
-          visualizado: boolean
         }
         Insert: {
           created_at?: string
@@ -186,7 +271,6 @@ export type Database = {
           table_id?: string | null
           taxa?: number
           total?: number
-          visualizado?: boolean
         }
         Update: {
           created_at?: string
@@ -199,7 +283,6 @@ export type Database = {
           table_id?: string | null
           taxa?: number
           total?: number
-          visualizado?: boolean
         }
         Relationships: [
           {
@@ -275,32 +358,40 @@ export type Database = {
           },
         ]
       }
-      ratings: {
+      profiles: {
         Row: {
-          comentario: string | null
           created_at: string
+          email: string | null
           id: string
-          nota: number
-          order_id: string
-          restaurant_id: string
+          nome: string | null
+          restaurant_id: string | null
+          role: Database["public"]["Enums"]["app_role"]
         }
         Insert: {
-          comentario?: string | null
           created_at?: string
-          id?: string
-          nota: number
-          order_id: string
-          restaurant_id: string
+          email?: string | null
+          id: string
+          nome?: string | null
+          restaurant_id?: string | null
+          role: Database["public"]["Enums"]["app_role"]
         }
         Update: {
-          comentario?: string | null
           created_at?: string
+          email?: string | null
           id?: string
-          nota?: number
-          order_id?: string
-          restaurant_id?: string
+          nome?: string | null
+          restaurant_id?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       restaurants: {
         Row: {
@@ -324,7 +415,6 @@ export type Database = {
           slug: string
           status: Database["public"]["Enums"]["restaurant_status"]
           telefone: string | null
-          tempo_medio_preparo: number | null
         }
         Insert: {
           cidade?: string | null
@@ -347,7 +437,6 @@ export type Database = {
           slug: string
           status?: Database["public"]["Enums"]["restaurant_status"]
           telefone?: string | null
-          tempo_medio_preparo?: number | null
         }
         Update: {
           cidade?: string | null
@@ -370,49 +459,36 @@ export type Database = {
           slug?: string
           status?: Database["public"]["Enums"]["restaurant_status"]
           telefone?: string | null
-          tempo_medio_preparo?: number | null
         }
         Relationships: []
       }
-      subscription_payments: {
+      subscriptions: {
         Row: {
-          created_at: string
-          id: string
-          mes_referencia: string
-          observacao: string | null
-          pago_em: string | null
+          current_period_end: string | null
           restaurant_id: string
-          status: Database["public"]["Enums"]["payment_status"]
-          valor: number
-          vencimento: string
+          status: Database["public"]["Enums"]["subscription_status"]
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
         }
         Insert: {
-          created_at?: string
-          id?: string
-          mes_referencia: string
-          observacao?: string | null
-          pago_em?: string | null
+          current_period_end?: string | null
           restaurant_id: string
-          status?: Database["public"]["Enums"]["payment_status"]
-          valor: number
-          vencimento: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
         }
         Update: {
-          created_at?: string
-          id?: string
-          mes_referencia?: string
-          observacao?: string | null
-          pago_em?: string | null
+          current_period_end?: string | null
           restaurant_id?: string
-          status?: Database["public"]["Enums"]["payment_status"]
-          valor?: number
-          vencimento?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "subscription_payments_restaurant_id_fkey"
+            foreignKeyName: "subscriptions_restaurant_id_fkey"
             columns: ["restaurant_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
@@ -424,7 +500,6 @@ export type Database = {
           created_at: string
           id: string
           numero: number
-          qr_code_url: string | null
           restaurant_id: string
         }
         Insert: {
@@ -432,7 +507,6 @@ export type Database = {
           created_at?: string
           id?: string
           numero: number
-          qr_code_url?: string | null
           restaurant_id: string
         }
         Update: {
@@ -440,7 +514,6 @@ export type Database = {
           created_at?: string
           id?: string
           numero?: number
-          qr_code_url?: string | null
           restaurant_id?: string
         }
         Relationships: [
@@ -452,65 +525,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      user_roles: {
-        Row: {
-          created_at: string
-          id: string
-          restaurant_id: string | null
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          restaurant_id?: string | null
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          restaurant_id?: string | null
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_roles_restaurant_id_fkey"
-            columns: ["restaurant_id"]
-            isOneToOne: false
-            referencedRelation: "restaurants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      waiter_calls: {
-        Row: {
-          attended_at: string | null
-          created_at: string
-          id: string
-          restaurant_id: string
-          status: string
-          table_id: string
-        }
-        Insert: {
-          attended_at?: string | null
-          created_at?: string
-          id?: string
-          restaurant_id: string
-          status?: string
-          table_id: string
-        }
-        Update: {
-          attended_at?: string | null
-          created_at?: string
-          id?: string
-          restaurant_id?: string
-          status?: string
-          table_id?: string
-        }
-        Relationships: []
       }
     }
     Views: {
@@ -538,11 +552,28 @@ export type Database = {
     }
     Enums: {
       app_role: "super_admin" | "restaurant_admin" | "cozinha"
+      notification_type:
+        | "chamar_garcom"
+        | "pedir_conta"
+        | "pedido_novo"
+        | "pedido_cancelado"
       order_status: "novo" | "em_preparo" | "pronto" | "entregue" | "cancelado"
-      payment_status: "pago" | "pendente" | "atrasado"
-      product_tag: "nenhuma" | "popular" | "novo" | "vegano" | "light" | "chef"
+      product_tag:
+        | "nenhuma"
+        | "popular"
+        | "novo"
+        | "vegano"
+        | "light"
+        | "chef"
+        | "promocao"
       restaurant_plan: "basico" | "completo"
       restaurant_status: "ativo" | "bloqueado"
+      subscription_status:
+        | "trialing"
+        | "active"
+        | "past_due"
+        | "canceled"
+        | "incomplete"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -671,11 +702,31 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["super_admin", "restaurant_admin", "cozinha"],
+      notification_type: [
+        "chamar_garcom",
+        "pedir_conta",
+        "pedido_novo",
+        "pedido_cancelado",
+      ],
       order_status: ["novo", "em_preparo", "pronto", "entregue", "cancelado"],
-      payment_status: ["pago", "pendente", "atrasado"],
-      product_tag: ["nenhuma", "popular", "novo", "vegano", "light", "chef"],
+      product_tag: [
+        "nenhuma",
+        "popular",
+        "novo",
+        "vegano",
+        "light",
+        "chef",
+        "promocao",
+      ],
       restaurant_plan: ["basico", "completo"],
       restaurant_status: ["ativo", "bloqueado"],
+      subscription_status: [
+        "trialing",
+        "active",
+        "past_due",
+        "canceled",
+        "incomplete",
+      ],
     },
   },
 } as const

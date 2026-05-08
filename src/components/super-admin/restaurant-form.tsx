@@ -1,333 +1,327 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Eye, EyeOff, Wand2, Upload } from "lucide-react";
-import { slugify, randomPassword, DAYS } from "@/lib/format";
+import { slugify, maskCnpj, maskPhone, randomPassword } from "@/lib/format";
+import { Eye, EyeOff, Copy, Check, Upload, RefreshCw, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { createRestaurantUsers } from "@/lib/admin.functions";
 
-interface Props {
-  restaurantId?: string;
-  onClose: () => void;
-  onSaved: () => void;
-}
+const DIAS = [
+  { id: "seg", l: "Seg" }, { id: "ter", l: "Ter" }, { id: "qua", l: "Qua" },
+  { id: "qui", l: "Qui" }, { id: "sex", l: "Sex" }, { id: "sab", l: "Sáb" }, { id: "dom", l: "Dom" },
+];
 
-export function RestaurantForm({ restaurantId, onClose, onSaved }: Props) {
-  const isEdit = !!restaurantId;
-  const createUsers = useServerFn(createRestaurantUsers);
-  const [saving, setSaving] = useState(false);
-  const [showPwd, setShowPwd] = useState(false);
-
-  const [form, setForm] = useState<{
-    nome: string; slug: string;
-    cnpj: string | null; telefone: string | null; email_proprietario: string | null;
-    endereco: string | null; cidade: string | null; estado: string | null;
-    logo_url: string | null;
-    cor_primaria: string; cor_secundaria: string;
-    horario_abertura: string | null; horario_fechamento: string | null;
-    dias_funcionamento: string[];
-    informacoes_rodape: string | null;
-    plano: "basico" | "completo";
-    status: "ativo" | "bloqueado";
-  }>({
-    nome: "", slug: "",
-    cnpj: "", telefone: "", email_proprietario: "",
-    endereco: "", cidade: "", estado: "",
-    logo_url: null,
-    cor_primaria: "#ea580c", cor_secundaria: "#c2410c",
-    horario_abertura: "08:00", horario_fechamento: "22:00",
-    dias_funcionamento: ["seg", "ter", "qua", "qui", "sex", "sab"],
-    informacoes_rodape: "",
-    plano: "basico", status: "ativo",
-  });
-  const [features, setFeatures] = useState({
-    chamar_garcom: true,
-    pedido_direto: false,
-    painel_cozinha: false,
-    avaliacao: false,
-    taxa_servico: false,
-    percentual_taxa: 10,
-  });
-  const [creds, setCreds] = useState({
-    admin_email: "",
-    admin_password: randomPassword(),
-    cozinha_email: "",
-    cozinha_password: randomPassword(),
-  });
-
-  const { data: existing } = useQuery({
-    queryKey: ["sa-restaurant", restaurantId],
-    queryFn: async () => {
-      const [r, f] = await Promise.all([
-        supabase.from("restaurants").select("*").eq("id", restaurantId!).single(),
-        supabase.from("features").select("*").eq("restaurant_id", restaurantId!).maybeSingle(),
-      ]);
-      return { r: r.data, f: f.data };
-    },
-    enabled: isEdit,
-  });
-
-  useEffect(() => {
-    if (existing?.r) {
-      const r = existing.r as any;
-      setForm((f) => ({ ...f, ...r }));
-    }
-    if (existing?.f) {
-      setFeatures({
-        chamar_garcom: existing.f.chamar_garcom,
-        pedido_direto: existing.f.pedido_direto,
-        painel_cozinha: existing.f.painel_cozinha,
-        avaliacao: existing.f.avaliacao,
-        taxa_servico: existing.f.taxa_servico,
-        percentual_taxa: Number(existing.f.percentual_taxa),
-      });
-    }
-  }, [existing]);
-
-  useEffect(() => {
-    if (!isEdit && form.nome && !form.slug) {
-      setForm((f) => ({ ...f, slug: slugify(f.nome) }));
-    }
-    if (!isEdit && form.email_proprietario && !creds.admin_email) {
-      setCreds((c) => ({ ...c, admin_email: form.email_proprietario ?? "" }));
-    }
-  }, [form.nome, form.email_proprietario]);
-
-  const handleLogoUpload = async (file: File) => {
-    const id = restaurantId ?? crypto.randomUUID();
-    const path = `${id}/logo-${Date.now()}.${file.name.split(".").pop()}`;
-    const { error } = await supabase.storage.from("restaurant-assets").upload(path, file, { upsert: true });
-    if (error) { toast.error("Erro ao subir logo: " + error.message); return; }
-    const { data } = supabase.storage.from("restaurant-assets").getPublicUrl(path);
-    setForm((f) => ({ ...f, logo_url: data.publicUrl }));
+export type RestaurantFormValue = {
+  nome: string; slug: string; cnpj: string; telefone: string; email_proprietario: string;
+  endereco: string; cidade: string; estado: string;
+  cor_primaria: string; cor_secundaria: string; logo_url: string | null;
+  horario_abertura: string; horario_fechamento: string; dias_funcionamento: string[];
+  mensagem_boas_vindas: string; informacoes_rodape: string;
+  plano: "basico" | "completo"; status: "ativo" | "bloqueado";
+  features: {
+    chamar_garcom: boolean; pedir_conta: boolean;
+    pedido_direto: boolean; painel_cozinha: boolean;
+    avaliacao: boolean; taxa_servico: boolean; percentual_taxa: number;
   };
+  admin_email: string; admin_password: string;
+  cozinha_email: string; cozinha_password: string;
+};
 
-  const onSubmit = async () => {
-    if (!form.nome || !form.slug) { toast.error("Nome e slug obrigatórios"); return; }
-    if (!isEdit && (!creds.admin_email || !creds.admin_password)) {
-      toast.error("Credenciais do admin obrigatórias"); return;
-    }
-    setSaving(true);
+export const emptyForm: RestaurantFormValue = {
+  nome: "", slug: "", cnpj: "", telefone: "", email_proprietario: "",
+  endereco: "", cidade: "", estado: "",
+  cor_primaria: "#ea580c", cor_secundaria: "#c2410c", logo_url: null,
+  horario_abertura: "08:00", horario_fechamento: "22:00",
+  dias_funcionamento: ["seg", "ter", "qua", "qui", "sex", "sab", "dom"],
+  mensagem_boas_vindas: "", informacoes_rodape: "",
+  plano: "basico", status: "ativo",
+  features: {
+    chamar_garcom: true, pedir_conta: true, pedido_direto: false,
+    painel_cozinha: false, avaliacao: false, taxa_servico: false, percentual_taxa: 10,
+  },
+  admin_email: "", admin_password: "", cozinha_email: "", cozinha_password: "",
+};
+
+export function RestaurantForm({
+  value, onChange, mode,
+}: { value: RestaurantFormValue; onChange: (v: RestaurantFormValue) => void; mode: "create" | "edit" }) {
+  const v = value;
+  const set = (patch: Partial<RestaurantFormValue>) => onChange({ ...v, ...patch });
+  const setF = (patch: Partial<RestaurantFormValue["features"]>) =>
+    onChange({ ...v, features: { ...v.features, ...patch } });
+
+  const [showAdminPwd, setShowAdminPwd] = useState(false);
+  const [showKitchenPwd, setShowKitchenPwd] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  // auto-slug while creating
+  useEffect(() => {
+    if (mode === "create" && v.nome && !v.slug) set({ slug: slugify(v.nome) });
+  }, [v.nome]);
+
+  const isBasico = v.plano === "basico";
+
+  async function uploadLogo(file: File) {
+    setUploading(true);
     try {
-      let rid = restaurantId;
-      if (isEdit) {
-        const { error } = await supabase.from("restaurants").update(form).eq("id", restaurantId!);
-        if (error) throw error;
-        await supabase.from("features").update(features).eq("restaurant_id", restaurantId!);
-      } else {
-        const { data, error } = await supabase.from("restaurants").insert(form).select("id").single();
-        if (error) throw error;
-        rid = data.id;
-        await supabase.from("features").insert({ ...features, restaurant_id: rid });
-        await createUsers({
-          data: {
-            restaurant_id: rid!,
-            admin_email: creds.admin_email,
-            admin_password: creds.admin_password,
-            cozinha_email: creds.cozinha_email || null,
-            cozinha_password: creds.cozinha_password || null,
-          },
-        });
-      }
-      toast.success(isEdit ? "Restaurante atualizado" : "Restaurante criado!");
-      onSaved();
+      const ext = file.name.split(".").pop() || "png";
+      const path = `restaurants/temp/logos/${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("restaurant-assets").upload(path, file, { upsert: true });
+      if (error) throw error;
+      const { data } = supabase.storage.from("restaurant-assets").getPublicUrl(path);
+      set({ logo_url: data.publicUrl });
     } catch (e: any) {
-      toast.error(e?.message ?? "Erro ao salvar");
-    } finally { setSaving(false); }
-  };
+      toast.error(e?.message || "Falha no upload");
+    } finally { setUploading(false); }
+  }
 
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar restaurante" : "Cadastrar restaurante"}</DialogTitle>
-        </DialogHeader>
-
-        <Section title="Dados do restaurante">
-          <div className="grid gap-3 md:grid-cols-2">
-            <Field label="Nome *"><Input value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} /></Field>
-            <Field label="Slug (URL) *"><Input value={form.slug} onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })} /></Field>
-            <Field label="CNPJ"><Input value={form.cnpj ?? ""} onChange={(e) => setForm({ ...form, cnpj: e.target.value })} /></Field>
-            <Field label="Telefone"><Input value={form.telefone ?? ""} onChange={(e) => setForm({ ...form, telefone: e.target.value })} /></Field>
-            <Field label="E-mail do proprietário"><Input type="email" value={form.email_proprietario ?? ""} onChange={(e) => setForm({ ...form, email_proprietario: e.target.value })} /></Field>
-            <Field label="Endereço"><Input value={form.endereco ?? ""} onChange={(e) => setForm({ ...form, endereco: e.target.value })} /></Field>
-            <Field label="Cidade"><Input value={form.cidade ?? ""} onChange={(e) => setForm({ ...form, cidade: e.target.value })} /></Field>
-            <Field label="Estado"><Input value={form.estado ?? ""} onChange={(e) => setForm({ ...form, estado: e.target.value })} /></Field>
+    <div className="space-y-6">
+      <Section title="Dados">
+        <Grid>
+          <Input label="Nome" value={v.nome} onChange={(x) => set({ nome: x })} required />
+          <div>
+            <Label>Slug (URL)</Label>
+            <input value={v.slug} onChange={(e) => set({ slug: slugify(e.target.value) })}
+              className="mt-1 w-full px-3 py-2.5 rounded-lg border bg-card text-sm" />
+            <div className="text-xs text-muted-foreground mt-1.5">URL: /{v.slug}/mesa/1</div>
           </div>
-        </Section>
+          <Input label="CNPJ" value={v.cnpj} onChange={(x) => set({ cnpj: maskCnpj(x) })} />
+          <Input label="Telefone" value={v.telefone} onChange={(x) => set({ telefone: maskPhone(x) })} />
+          <Input label="E-mail do proprietário" type="email" value={v.email_proprietario} onChange={(x) => set({ email_proprietario: x })} />
+          <Input label="Endereço" value={v.endereco} onChange={(x) => set({ endereco: x })} />
+          <Input label="Cidade" value={v.cidade} onChange={(x) => set({ cidade: x })} />
+          <Input label="Estado" value={v.estado} onChange={(x) => set({ estado: x.toUpperCase().slice(0, 2) })} />
+        </Grid>
+      </Section>
 
-        <Section title="Aparência">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <Label>Logo</Label>
-              <div className="mt-1 flex items-center gap-3">
-                {form.logo_url && <img src={form.logo_url} className="h-16 w-16 rounded-md border object-cover" />}
-                <label className="flex cursor-pointer items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm hover:bg-muted">
-                  <Upload className="h-4 w-4" /> Subir logo
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleLogoUpload(e.target.files[0])} />
-                </label>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Cor primária">
-                <input type="color" value={form.cor_primaria} onChange={(e) => setForm({ ...form, cor_primaria: e.target.value })} className="h-10 w-full rounded-md border" />
-              </Field>
-              <Field label="Cor secundária">
-                <input type="color" value={form.cor_secundaria} onChange={(e) => setForm({ ...form, cor_secundaria: e.target.value })} className="h-10 w-full rounded-md border" />
-              </Field>
-            </div>
-            <div className="md:col-span-2 rounded-md border p-3">
-              <div className="text-xs text-muted-foreground mb-2">Preview do header</div>
-              <div className="rounded-md p-4 text-white" style={{ background: `linear-gradient(135deg, ${form.cor_primaria}, ${form.cor_secundaria})` }}>
-                <div className="flex items-center gap-3">
-                  {form.logo_url && <img src={form.logo_url} className="h-10 w-10 rounded-md object-cover" />}
-                  <div>
-                    <div className="font-bold">{form.nome || "Nome do restaurante"}</div>
-                    <div className="text-xs opacity-90">{form.horario_abertura} – {form.horario_fechamento}</div>
-                  </div>
+      <Section title="Aparência">
+        <div className="grid lg:grid-cols-[200px_1fr] gap-6">
+          <div>
+            <Label>Logo</Label>
+            <label className="mt-1 aspect-square rounded-full border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden bg-muted/30 hover:border-primary transition relative">
+              {v.logo_url ? <img src={v.logo_url} alt="" className="w-full h-full object-cover" />
+                : uploading ? <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                : <div className="text-center text-muted-foreground"><Upload className="h-5 w-5 mx-auto" /><div className="text-xs mt-1">Enviar</div></div>}
+              <input type="file" accept="image/*" className="hidden"
+                onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])} />
+            </label>
+          </div>
+          <div className="space-y-4">
+            <Grid>
+              <ColorField label="Cor primária" value={v.cor_primaria} onChange={(x) => set({ cor_primaria: x })} />
+              <ColorField label="Cor secundária" value={v.cor_secundaria} onChange={(x) => set({ cor_secundaria: x })} />
+            </Grid>
+            <div className="rounded-xl border overflow-hidden">
+              <div className="px-4 py-3 text-xs font-medium text-muted-foreground border-b bg-muted/30">Pré-visualização do cardápio</div>
+              <div className="p-5 flex items-center gap-3" style={{ background: v.cor_primaria, color: "white" }}>
+                {v.logo_url
+                  ? <img src={v.logo_url} alt="" className="h-12 w-12 rounded-full object-cover bg-white" />
+                  : <div className="h-12 w-12 rounded-full bg-white/20" />}
+                <div>
+                  <div className="font-bold">{v.nome || "Nome do restaurante"}</div>
+                  <div className="text-xs opacity-90">{v.mensagem_boas_vindas || "Mensagem de boas-vindas"}</div>
                 </div>
               </div>
-            </div>
-          </div>
-        </Section>
-
-        <Section title="Funcionamento">
-          <div className="grid gap-3 md:grid-cols-2">
-            <Field label="Abertura"><Input type="time" value={form.horario_abertura ?? ""} onChange={(e) => setForm({ ...form, horario_abertura: e.target.value })} /></Field>
-            <Field label="Fechamento"><Input type="time" value={form.horario_fechamento ?? ""} onChange={(e) => setForm({ ...form, horario_fechamento: e.target.value })} /></Field>
-          </div>
-          <div className="mt-3">
-            <Label>Dias da semana</Label>
-            <div className="mt-2 flex flex-wrap gap-3">
-              {DAYS.map((d) => (
-                <label key={d.key} className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={form.dias_funcionamento.includes(d.key)}
-                    onCheckedChange={(v) => setForm({ ...form, dias_funcionamento: v ? [...form.dias_funcionamento, d.key] : form.dias_funcionamento.filter((x) => x !== d.key) })}
-                  />
-                  {d.label}
-                </label>
-              ))}
-            </div>
-          </div>
-          <Field label="Informações do rodapé" className="mt-3">
-            <Textarea value={form.informacoes_rodape ?? ""} onChange={(e) => setForm({ ...form, informacoes_rodape: e.target.value })} rows={2} />
-          </Field>
-        </Section>
-
-        <Section title="Plano e acesso">
-          <div className="grid gap-3 md:grid-cols-2">
-            <Field label="Plano">
-              <Select value={form.plano} onValueChange={(v: any) => setForm({ ...form, plano: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="basico">Básico — R$ 79,90</SelectItem>
-                  <SelectItem value="completo">Completo — R$ 129,90</SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field label="Status">
-              <Select value={form.status} onValueChange={(v: any) => setForm({ ...form, status: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ativo">Ativo</SelectItem>
-                  <SelectItem value="bloqueado">Bloqueado</SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
-          </div>
-        </Section>
-
-        <Section title="Recursos liberados">
-          <div className="space-y-3">
-            <FeatureToggle label="Chamar garçom" desc="Botão no cardápio do cliente" checked={features.chamar_garcom} onChange={(v) => setFeatures({ ...features, chamar_garcom: v })} />
-            <FeatureToggle label="Pedido direto" desc="Cliente pode adicionar ao carrinho (Plano Completo)" checked={features.pedido_direto} onChange={(v) => setFeatures({ ...features, pedido_direto: v })} disabled={form.plano !== "completo"} />
-            <FeatureToggle label="Painel da cozinha" desc="Acesso ao /cozinha (Plano Completo)" checked={features.painel_cozinha} onChange={(v) => setFeatures({ ...features, painel_cozinha: v })} disabled={form.plano !== "completo"} />
-            <FeatureToggle label="Avaliação de pratos" checked={features.avaliacao} onChange={(v) => setFeatures({ ...features, avaliacao: v })} />
-            <div className="flex items-start justify-between rounded-md border p-3">
-              <div>
-                <div className="text-sm font-medium">Taxa de serviço</div>
-                <div className="text-xs text-muted-foreground">Aplicada no total do pedido</div>
-                {features.taxa_servico && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <Input type="number" step="0.5" min={0} max={30} value={features.percentual_taxa} onChange={(e) => setFeatures({ ...features, percentual_taxa: Number(e.target.value) })} className="w-24" />
-                    <span className="text-sm">%</span>
-                  </div>
-                )}
+              <div className="p-4 bg-card flex gap-2">
+                <button type="button" className="px-3 py-1.5 rounded-full text-xs font-semibold text-white" style={{ background: v.cor_primaria }}>Categoria 1</button>
+                <button type="button" className="px-3 py-1.5 rounded-full text-xs border">Categoria 2</button>
               </div>
-              <Switch checked={features.taxa_servico} onCheckedChange={(v) => setFeatures({ ...features, taxa_servico: v })} />
             </div>
           </div>
-        </Section>
-
-        {!isEdit && (
-          <Section title="Credenciais de acesso">
-            <div className="grid gap-3 md:grid-cols-2">
-              <Field label="E-mail admin"><Input type="email" value={creds.admin_email} onChange={(e) => setCreds({ ...creds, admin_email: e.target.value })} /></Field>
-              <Field label="Senha admin">
-                <div className="flex gap-1">
-                  <Input type={showPwd ? "text" : "password"} value={creds.admin_password} onChange={(e) => setCreds({ ...creds, admin_password: e.target.value })} />
-                  <Button type="button" variant="secondary" size="icon" onClick={() => setShowPwd(!showPwd)}>{showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button>
-                  <Button type="button" variant="secondary" size="icon" onClick={() => setCreds({ ...creds, admin_password: randomPassword() })}><Wand2 className="h-4 w-4" /></Button>
-                </div>
-              </Field>
-              <Field label="E-mail cozinha"><Input type="email" value={creds.cozinha_email} onChange={(e) => setCreds({ ...creds, cozinha_email: e.target.value })} placeholder="opcional" /></Field>
-              <Field label="Senha cozinha">
-                <div className="flex gap-1">
-                  <Input type={showPwd ? "text" : "password"} value={creds.cozinha_password} onChange={(e) => setCreds({ ...creds, cozinha_password: e.target.value })} />
-                  <Button type="button" variant="secondary" size="icon" onClick={() => setCreds({ ...creds, cozinha_password: randomPassword() })}><Wand2 className="h-4 w-4" /></Button>
-                </div>
-              </Field>
-            </div>
-          </Section>
-        )}
-
-        <div className="sticky bottom-0 mt-4 flex justify-end gap-2 border-t bg-card pt-4">
-          <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-          <Button onClick={onSubmit} disabled={saving}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Salvar
-          </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </Section>
+
+      <Section title="Funcionamento">
+        <Grid>
+          <div>
+            <Label>Abertura</Label>
+            <input type="time" value={v.horario_abertura} onChange={(e) => set({ horario_abertura: e.target.value })}
+              className="mt-1 w-full px-3 py-2.5 rounded-lg border bg-card text-sm" />
+          </div>
+          <div>
+            <Label>Fechamento</Label>
+            <input type="time" value={v.horario_fechamento} onChange={(e) => set({ horario_fechamento: e.target.value })}
+              className="mt-1 w-full px-3 py-2.5 rounded-lg border bg-card text-sm" />
+          </div>
+        </Grid>
+        <div>
+          <Label>Dias de funcionamento</Label>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {DIAS.map((d) => {
+              const active = v.dias_funcionamento.includes(d.id);
+              return (
+                <button key={d.id} type="button"
+                  onClick={() => set({
+                    dias_funcionamento: active
+                      ? v.dias_funcionamento.filter((x) => x !== d.id)
+                      : [...v.dias_funcionamento, d.id]
+                  })}
+                  className={`px-3 py-1.5 rounded-lg border text-sm font-medium transition ${
+                    active ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted"
+                  }`}>{d.l}</button>
+              );
+            })}
+          </div>
+        </div>
+        <Input label="Mensagem de boas-vindas" value={v.mensagem_boas_vindas} onChange={(x) => set({ mensagem_boas_vindas: x })} />
+        <Input label="Rodapé" value={v.informacoes_rodape} onChange={(x) => set({ informacoes_rodape: x })} />
+      </Section>
+
+      <Section title="Plano">
+        <div className="grid sm:grid-cols-2 gap-3">
+          {(["basico", "completo"] as const).map((p) => (
+            <button key={p} type="button" onClick={() => set({ plano: p })}
+              className={`text-left p-5 rounded-xl border-2 transition ${
+                v.plano === p ? "border-primary bg-primary-light/40" : "hover:bg-muted/40"
+              }`}>
+              <div className="font-bold capitalize">{p}</div>
+              <div className="text-2xl font-bold mt-2">{p === "basico" ? "R$ 79,90" : "R$ 129,90"}<span className="text-xs text-muted-foreground font-normal">/mês</span></div>
+              <div className="text-xs text-muted-foreground mt-2">
+                {p === "basico" ? "Cardápio + QR Code" : "Cardápio + Pedidos + Cozinha"}
+              </div>
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Recursos">
+        <div className="grid sm:grid-cols-2 gap-2">
+          <Toggle label="Chamar garçom" checked={v.features.chamar_garcom} onChange={(x) => setF({ chamar_garcom: x })} />
+          <Toggle label="Pedir conta" checked={v.features.pedir_conta} onChange={(x) => setF({ pedir_conta: x })} />
+          <Toggle label="Pedido direto" disabled={isBasico} hint={isBasico ? "Bloqueado no plano básico" : undefined}
+            checked={!isBasico && v.features.pedido_direto} onChange={(x) => setF({ pedido_direto: x })} />
+          <Toggle label="Painel da cozinha" disabled={isBasico} hint={isBasico ? "Bloqueado no plano básico" : undefined}
+            checked={!isBasico && v.features.painel_cozinha} onChange={(x) => setF({ painel_cozinha: x })} />
+          <Toggle label="Avaliação" checked={v.features.avaliacao} onChange={(x) => setF({ avaliacao: x })} />
+          <Toggle label="Taxa de serviço" checked={v.features.taxa_servico} onChange={(x) => setF({ taxa_servico: x })} />
+        </div>
+        {v.features.taxa_servico && (
+          <div>
+            <Label>Percentual da taxa (%)</Label>
+            <input type="number" min={0} max={30} step={0.5} value={v.features.percentual_taxa}
+              onChange={(e) => setF({ percentual_taxa: Number(e.target.value) })}
+              className="mt-1 w-32 px-3 py-2.5 rounded-lg border bg-card text-sm" />
+          </div>
+        )}
+      </Section>
+
+      <Section title="Status">
+        <div className="grid sm:grid-cols-2 gap-3">
+          {(["ativo", "bloqueado"] as const).map((s) => (
+            <button key={s} type="button" onClick={() => set({ status: s })}
+              className={`p-4 rounded-xl border-2 text-left transition ${
+                v.status === s
+                  ? s === "ativo" ? "border-success bg-success-light/50" : "border-destructive bg-destructive-light/50"
+                  : "hover:bg-muted/40"
+              }`}>
+              <div className="font-semibold capitalize">{s}</div>
+              <div className="text-xs text-muted-foreground mt-1">
+                {s === "ativo" ? "Cardápio público acessível" : "Cardápio público bloqueado"}
+              </div>
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      {mode === "create" && (
+        <Section title="Credenciais de acesso">
+          <div className="rounded-xl border p-4 space-y-4 bg-muted/20">
+            <div className="font-semibold text-sm">Admin do restaurante</div>
+            <Input label="E-mail" type="email" value={v.admin_email} onChange={(x) => set({ admin_email: x })} required />
+            <PasswordField
+              label="Senha (mín. 8)" value={v.admin_password} show={showAdminPwd}
+              onToggle={() => setShowAdminPwd((s) => !s)}
+              onChange={(x) => set({ admin_password: x })}
+              onGenerate={() => set({ admin_password: randomPassword(12) })}
+              onCopy={() => { navigator.clipboard.writeText(v.admin_password); toast.success("Senha copiada"); }}
+            />
+          </div>
+          <div className="rounded-xl border p-4 space-y-4 bg-muted/20">
+            <div className="font-semibold text-sm">Cozinha (opcional)</div>
+            <Input label="E-mail" type="email" value={v.cozinha_email} onChange={(x) => set({ cozinha_email: x })} />
+            <PasswordField
+              label="Senha" value={v.cozinha_password} show={showKitchenPwd}
+              onToggle={() => setShowKitchenPwd((s) => !s)}
+              onChange={(x) => set({ cozinha_password: x })}
+              onGenerate={() => set({ cozinha_password: randomPassword(12) })}
+              onCopy={() => { navigator.clipboard.writeText(v.cozinha_password); toast.success("Senha copiada"); }}
+            />
+          </div>
+        </Section>
+      )}
+    </div>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mt-6 first:mt-0">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
-      <div className="mt-3">{children}</div>
+    <div className="rounded-xl border bg-card p-5 space-y-4">
+      <h3 className="font-semibold">{title}</h3>
+      {children}
     </div>
   );
 }
-
-function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
+function Grid({ children }: { children: React.ReactNode }) {
+  return <div className="grid sm:grid-cols-2 gap-4">{children}</div>;
+}
+function Label({ children }: { children: React.ReactNode }) {
+  return <label className="text-xs font-medium text-muted-foreground">{children}</label>;
+}
+function Input({ label, value, onChange, type = "text", required }: any) {
   return (
-    <div className={className}>
-      <Label className="text-xs">{label}</Label>
-      <div className="mt-1">{children}</div>
+    <div>
+      <Label>{label}{required && <span className="text-destructive ml-0.5">*</span>}</Label>
+      <input type={type} value={value} required={required} onChange={(e) => onChange(e.target.value)}
+        className="mt-1 w-full px-3 py-2.5 rounded-lg border bg-card text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none" />
     </div>
   );
 }
-
-function FeatureToggle({ label, desc, checked, onChange, disabled }: { label: string; desc?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function ColorField({ label, value, onChange }: any) {
   return (
-    <div className={`flex items-center justify-between rounded-md border p-3 ${disabled ? "opacity-60" : ""}`}>
-      <div>
-        <div className="text-sm font-medium">{label}</div>
-        {desc && <div className="text-xs text-muted-foreground">{desc}</div>}
+    <div>
+      <Label>{label}</Label>
+      <div className="mt-1 flex gap-2">
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-12 rounded-lg border cursor-pointer" />
+        <input type="text" value={value} onChange={(e) => onChange(e.target.value)}
+          className="flex-1 px-3 py-2 rounded-lg border bg-card text-sm" />
       </div>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
+    </div>
+  );
+}
+function Toggle({ label, checked, onChange, disabled, hint }: any) {
+  return (
+    <button type="button" disabled={disabled} onClick={() => onChange(!checked)}
+      className={`flex items-center justify-between p-3 rounded-lg border transition ${
+        disabled ? "opacity-50 cursor-not-allowed" : checked ? "border-primary bg-primary-light/40" : "hover:bg-muted/40"
+      }`}>
+      <div className="text-left">
+        <div className="text-sm font-medium">{label}</div>
+        {hint && <div className="text-xs text-muted-foreground mt-0.5">{hint}</div>}
+      </div>
+      <div className={`h-5 w-9 rounded-full p-0.5 transition ${checked ? "bg-primary" : "bg-muted"}`}>
+        <div className={`h-4 w-4 rounded-full bg-white transition ${checked ? "translate-x-4" : ""}`} />
+      </div>
+    </button>
+  );
+}
+function PasswordField({ label, value, onChange, show, onToggle, onGenerate, onCopy }: any) {
+  return (
+    <div>
+      <Label>{label}</Label>
+      <div className="mt-1 flex gap-2">
+        <div className="relative flex-1">
+          <input type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)}
+            className="w-full px-3 py-2.5 pr-10 rounded-lg border bg-card text-sm font-mono" />
+          <button type="button" onClick={onToggle} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground">
+            {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        <button type="button" onClick={onGenerate} className="px-3 py-2.5 rounded-lg border hover:bg-muted text-sm inline-flex items-center gap-1">
+          <RefreshCw className="h-3.5 w-3.5" /> Gerar
+        </button>
+        <button type="button" onClick={onCopy} disabled={!value} className="px-3 py-2.5 rounded-lg border hover:bg-muted text-sm inline-flex items-center gap-1 disabled:opacity-50">
+          <Copy className="h-3.5 w-3.5" /> Copiar
+        </button>
+      </div>
     </div>
   );
 }
