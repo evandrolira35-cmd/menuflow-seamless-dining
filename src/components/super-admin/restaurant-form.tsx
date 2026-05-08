@@ -266,7 +266,7 @@ function Grid({ children }: { children: React.ReactNode }) {
 function Label({ children }: { children: React.ReactNode }) {
   return <label className="text-xs font-medium text-muted-foreground">{children}</label>;
 }
-function Input({ label, value, onChange, type = "text", required }: any) {
+function Input({ label, value, onChange, type = "text", required }: { label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean }) {
   return (
     <div>
       <Label>{label}{required && <span className="text-destructive ml-0.5">*</span>}</Label>
@@ -275,7 +275,7 @@ function Input({ label, value, onChange, type = "text", required }: any) {
     </div>
   );
 }
-function ColorField({ label, value, onChange }: any) {
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
       <Label>{label}</Label>
