@@ -27,24 +27,27 @@ export function RestaurantForm({ restaurantId, onClose, onSaved }: Props) {
   const [saving, setSaving] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
 
-  const [form, setForm] = useState({
-    nome: "",
-    slug: "",
-    cnpj: "",
-    telefone: "",
-    email_proprietario: "",
-    endereco: "",
-    cidade: "",
-    estado: "",
-    logo_url: "" as string | null,
-    cor_primaria: "#ea580c",
-    cor_secundaria: "#c2410c",
-    horario_abertura: "08:00",
-    horario_fechamento: "22:00",
-    dias_funcionamento: ["seg", "ter", "qua", "qui", "sex", "sab"] as string[],
+  const [form, setForm] = useState<{
+    nome: string; slug: string;
+    cnpj: string | null; telefone: string | null; email_proprietario: string | null;
+    endereco: string | null; cidade: string | null; estado: string | null;
+    logo_url: string | null;
+    cor_primaria: string; cor_secundaria: string;
+    horario_abertura: string | null; horario_fechamento: string | null;
+    dias_funcionamento: string[];
+    informacoes_rodape: string | null;
+    plano: "basico" | "completo";
+    status: "ativo" | "bloqueado";
+  }>({
+    nome: "", slug: "",
+    cnpj: "", telefone: "", email_proprietario: "",
+    endereco: "", cidade: "", estado: "",
+    logo_url: null,
+    cor_primaria: "#ea580c", cor_secundaria: "#c2410c",
+    horario_abertura: "08:00", horario_fechamento: "22:00",
+    dias_funcionamento: ["seg", "ter", "qua", "qui", "sex", "sab"],
     informacoes_rodape: "",
-    plano: "basico" as "basico" | "completo",
-    status: "ativo" as "ativo" | "bloqueado",
+    plano: "basico", status: "ativo",
   });
   const [features, setFeatures] = useState({
     chamar_garcom: true,
@@ -75,7 +78,8 @@ export function RestaurantForm({ restaurantId, onClose, onSaved }: Props) {
 
   useEffect(() => {
     if (existing?.r) {
-      setForm((f) => ({ ...f, ...existing.r }));
+      const r = existing.r as any;
+      setForm((f) => ({ ...f, ...r }));
     }
     if (existing?.f) {
       setFeatures({
