@@ -16,6 +16,7 @@ function SALogin() {
   const { signIn, refreshRoles } = useAuth();
   const navigate = useNavigate();
   const promote = useServerFn(promoteSuperAdmin);
+  const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [setupToken, setSetupToken] = useState("");
@@ -25,6 +26,18 @@ function SALogin() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    if (mode === "signup") {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/super-admin/login` },
+      });
+      if (error) { toast.error(error.message); setLoading(false); return; }
+      toast.success("Conta criada! Verifique seu e-mail (se exigido) e faça login abaixo.");
+      setMode("login");
+      setLoading(false);
+      return;
+    }
     const { error } = await signIn(email, password);
     if (error) { toast.error(error); setLoading(false); return; }
     await refreshRoles();
@@ -32,7 +45,7 @@ function SALogin() {
     if (!data || data.length === 0) {
       setShowSetup(true);
       setLoading(false);
-      toast.warning("Você não é super admin. Use o token de setup ou peça para um super admin existente promover você.");
+      toast.warning("Você ainda não é super admin. Use o token de setup abaixo para se promover.");
       return;
     }
     navigate({ to: "/super-admin/dashboard" });
@@ -62,6 +75,20 @@ function SALogin() {
         <div className="rounded-lg border bg-card p-6">
           <h1 className="text-xl font-semibold">Super Admin</h1>
           <p className="mt-1 text-sm text-muted-foreground">Acesso restrito ao dono do sistema.</p>
+
+          <div className="mt-4 flex gap-2 rounded-md bg-muted p-1 text-sm">
+            <button
+              type="button"
+              onClick={() => setMode("login")}
+              className={`flex-1 rounded px-3 py-1.5 ${mode === "login" ? "bg-background font-medium shadow" : "text-muted-foreground"}`}
+            >Entrar</button>
+            <button
+              type="button"
+              onClick={() => setMode("signup")}
+              className={`flex-1 rounded px-3 py-1.5 ${mode === "signup" ? "bg-background font-medium shadow" : "text-muted-foreground"}`}
+            >Criar conta</button>
+          </div>
+
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <div>
               <Label>E-mail</Label>
@@ -69,17 +96,24 @@ function SALogin() {
             </div>
             <div>
               <Label>Senha</Label>
-              <Input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Entrar"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (mode === "signup" ? "Criar conta" : "Entrar")}
             </Button>
           </form>
+
+          {mode === "signup" && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Após criar a conta, faça login e use o token <code className="rounded bg-muted px-1">menuflow-setup-2026</code> para se promover a super admin.
+            </p>
+          )}
+
           {showSetup && (
             <div className="mt-6 rounded-md border border-warning bg-warning-light p-4">
-              <p className="text-sm font-medium">Configuração inicial</p>
+              <p className="text-sm font-medium">Promover esta conta a super admin</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Nenhum super admin existe. Use o token padrão <code className="rounded bg-muted px-1">menuflow-setup-2026</code> para se promover.
+                Cole o token de setup <code className="rounded bg-muted px-1">menuflow-setup-2026</code> abaixo.
               </p>
               <Input className="mt-2" placeholder="Token de setup" value={setupToken} onChange={(e) => setSetupToken(e.target.value)} />
               <Button onClick={onPromote} disabled={loading} className="mt-2 w-full" variant="secondary">
