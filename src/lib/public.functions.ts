@@ -45,3 +45,36 @@ export const callWaiter = createServerFn({ method: "POST" })
     });
     return { ok: true };
   });
+
+export const getTableBySlug = createServerFn({ method: "GET" })
+  .inputValidator((d: { slug: string; numero: number }) => z.object({ slug: z.string(), numero: z.number().int() }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = pub();
+    const { data: rest } = await sb.from("restaurants").select("id").eq("slug", data.slug).maybeSingle();
+    if (!rest) return { table: null };
+    const { data: t } = await sb.from("tables").select("id,numero").eq("restaurant_id", rest.id).eq("numero", data.numero).maybeSingle();
+    return { table: t };
+  });
+
+export const createPublicOrder = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({
+    restaurant_id: z.string().uuid(),
+    table_id: z.string().uuid(),
+    observacao_geral: z.string().nullable().optional(),
+    items: z.array(z.object({
+      product_id: z.string().uuid().nullable().optional(),
+      nome_produto: z.string(),
+      preco_unitario: z.number(),
+      quantidade: z.number().int().min(1),
+      observacao: z.string().nullable().optional(),
+    })).min(1),
+  }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = pub();
+    const { data: res, error } = await sb.rpc("create_order", {
+      _restaurant_id: data.restaurant_id, _table_id: data.table_id,
+      _items: data.items as any, _observacao_geral: data.observacao_geral ?? undefined,
+    });
+    if (error) throw new Response(error.message, { status: 400 });
+    return res as { order_id: string; numero_pedido: number; total: number };
+  });

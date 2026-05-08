@@ -11,10 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SuperAdminIndexRouteImport } from './routes/super-admin.index'
+import { Route as SlugIndexRouteImport } from './routes/$slug.index'
 import { Route as SuperAdminLoginRouteImport } from './routes/super-admin.login'
+import { Route as AdminRelatoriosRouteImport } from './routes/admin.relatorios'
+import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
+import { Route as AdminMesasRouteImport } from './routes/admin.mesas'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as AdminCozinhaRouteImport } from './routes/admin.cozinha'
+import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
+import { Route as AdminCardapioRouteImport } from './routes/admin.cardapio'
 import { Route as SuperAdminRestaurantesIndexRouteImport } from './routes/super-admin.restaurantes.index'
 import { Route as SuperAdminRestaurantesNovoRouteImport } from './routes/super-admin.restaurantes.novo'
 import { Route as SuperAdminRestaurantesIdRouteImport } from './routes/super-admin.restaurantes.$id'
+import { Route as SlugMesaNumeroRouteImport } from './routes/$slug.mesa.$numero'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,9 +36,54 @@ const SuperAdminIndexRoute = SuperAdminIndexRouteImport.update({
   path: '/super-admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SlugIndexRoute = SlugIndexRouteImport.update({
+  id: '/$slug/',
+  path: '/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SuperAdminLoginRoute = SuperAdminLoginRouteImport.update({
   id: '/super-admin/login',
   path: '/super-admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRelatoriosRoute = AdminRelatoriosRouteImport.update({
+  id: '/admin/relatorios',
+  path: '/admin/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPedidosRoute = AdminPedidosRouteImport.update({
+  id: '/admin/pedidos',
+  path: '/admin/pedidos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMesasRoute = AdminMesasRouteImport.update({
+  id: '/admin/mesas',
+  path: '/admin/mesas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/admin/dashboard',
+  path: '/admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCozinhaRoute = AdminCozinhaRouteImport.update({
+  id: '/admin/cozinha',
+  path: '/admin/cozinha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
+  id: '/admin/configuracoes',
+  path: '/admin/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCardapioRoute = AdminCardapioRouteImport.update({
+  id: '/admin/cardapio',
+  path: '/admin/cardapio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuperAdminRestaurantesIndexRoute =
@@ -49,19 +104,44 @@ const SuperAdminRestaurantesIdRoute =
     path: '/super-admin/restaurantes/$id',
     getParentRoute: () => rootRouteImport,
   } as any)
+const SlugMesaNumeroRoute = SlugMesaNumeroRouteImport.update({
+  id: '/$slug/mesa/$numero',
+  path: '/$slug/mesa/$numero',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin/cardapio': typeof AdminCardapioRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/cozinha': typeof AdminCozinhaRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/mesas': typeof AdminMesasRoute
+  '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug/': typeof SlugIndexRoute
   '/super-admin/': typeof SuperAdminIndexRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
   '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
   '/super-admin/restaurantes/': typeof SuperAdminRestaurantesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/cardapio': typeof AdminCardapioRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/cozinha': typeof AdminCozinhaRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/mesas': typeof AdminMesasRoute
+  '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug': typeof SlugIndexRoute
   '/super-admin': typeof SuperAdminIndexRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
   '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
   '/super-admin/restaurantes': typeof SuperAdminRestaurantesIndexRoute
@@ -69,8 +149,18 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin/cardapio': typeof AdminCardapioRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
+  '/admin/cozinha': typeof AdminCozinhaRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/mesas': typeof AdminMesasRoute
+  '/admin/pedidos': typeof AdminPedidosRoute
+  '/admin/relatorios': typeof AdminRelatoriosRoute
   '/super-admin/login': typeof SuperAdminLoginRoute
+  '/$slug/': typeof SlugIndexRoute
   '/super-admin/': typeof SuperAdminIndexRoute
+  '/$slug/mesa/$numero': typeof SlugMesaNumeroRoute
   '/super-admin/restaurantes/$id': typeof SuperAdminRestaurantesIdRoute
   '/super-admin/restaurantes/novo': typeof SuperAdminRestaurantesNovoRoute
   '/super-admin/restaurantes/': typeof SuperAdminRestaurantesIndexRoute
@@ -79,24 +169,54 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin/cardapio'
+    | '/admin/configuracoes'
+    | '/admin/cozinha'
+    | '/admin/dashboard'
+    | '/admin/login'
+    | '/admin/mesas'
+    | '/admin/pedidos'
+    | '/admin/relatorios'
     | '/super-admin/login'
+    | '/$slug/'
     | '/super-admin/'
+    | '/$slug/mesa/$numero'
     | '/super-admin/restaurantes/$id'
     | '/super-admin/restaurantes/novo'
     | '/super-admin/restaurantes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin/cardapio'
+    | '/admin/configuracoes'
+    | '/admin/cozinha'
+    | '/admin/dashboard'
+    | '/admin/login'
+    | '/admin/mesas'
+    | '/admin/pedidos'
+    | '/admin/relatorios'
     | '/super-admin/login'
+    | '/$slug'
     | '/super-admin'
+    | '/$slug/mesa/$numero'
     | '/super-admin/restaurantes/$id'
     | '/super-admin/restaurantes/novo'
     | '/super-admin/restaurantes'
   id:
     | '__root__'
     | '/'
+    | '/admin/cardapio'
+    | '/admin/configuracoes'
+    | '/admin/cozinha'
+    | '/admin/dashboard'
+    | '/admin/login'
+    | '/admin/mesas'
+    | '/admin/pedidos'
+    | '/admin/relatorios'
     | '/super-admin/login'
+    | '/$slug/'
     | '/super-admin/'
+    | '/$slug/mesa/$numero'
     | '/super-admin/restaurantes/$id'
     | '/super-admin/restaurantes/novo'
     | '/super-admin/restaurantes/'
@@ -104,8 +224,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminCardapioRoute: typeof AdminCardapioRoute
+  AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
+  AdminCozinhaRoute: typeof AdminCozinhaRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminMesasRoute: typeof AdminMesasRoute
+  AdminPedidosRoute: typeof AdminPedidosRoute
+  AdminRelatoriosRoute: typeof AdminRelatoriosRoute
   SuperAdminLoginRoute: typeof SuperAdminLoginRoute
+  SlugIndexRoute: typeof SlugIndexRoute
   SuperAdminIndexRoute: typeof SuperAdminIndexRoute
+  SlugMesaNumeroRoute: typeof SlugMesaNumeroRoute
   SuperAdminRestaurantesIdRoute: typeof SuperAdminRestaurantesIdRoute
   SuperAdminRestaurantesNovoRoute: typeof SuperAdminRestaurantesNovoRoute
   SuperAdminRestaurantesIndexRoute: typeof SuperAdminRestaurantesIndexRoute
@@ -127,11 +257,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuperAdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$slug/': {
+      id: '/$slug/'
+      path: '/$slug'
+      fullPath: '/$slug/'
+      preLoaderRoute: typeof SlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/super-admin/login': {
       id: '/super-admin/login'
       path: '/super-admin/login'
       fullPath: '/super-admin/login'
       preLoaderRoute: typeof SuperAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/relatorios': {
+      id: '/admin/relatorios'
+      path: '/admin/relatorios'
+      fullPath: '/admin/relatorios'
+      preLoaderRoute: typeof AdminRelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/pedidos': {
+      id: '/admin/pedidos'
+      path: '/admin/pedidos'
+      fullPath: '/admin/pedidos'
+      preLoaderRoute: typeof AdminPedidosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/mesas': {
+      id: '/admin/mesas'
+      path: '/admin/mesas'
+      fullPath: '/admin/mesas'
+      preLoaderRoute: typeof AdminMesasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/admin/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/cozinha': {
+      id: '/admin/cozinha'
+      path: '/admin/cozinha'
+      fullPath: '/admin/cozinha'
+      preLoaderRoute: typeof AdminCozinhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/configuracoes': {
+      id: '/admin/configuracoes'
+      path: '/admin/configuracoes'
+      fullPath: '/admin/configuracoes'
+      preLoaderRoute: typeof AdminConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/cardapio': {
+      id: '/admin/cardapio'
+      path: '/admin/cardapio'
+      fullPath: '/admin/cardapio'
+      preLoaderRoute: typeof AdminCardapioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/super-admin/restaurantes/': {
@@ -155,13 +348,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuperAdminRestaurantesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$slug/mesa/$numero': {
+      id: '/$slug/mesa/$numero'
+      path: '/$slug/mesa/$numero'
+      fullPath: '/$slug/mesa/$numero'
+      preLoaderRoute: typeof SlugMesaNumeroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminCardapioRoute: AdminCardapioRoute,
+  AdminConfiguracoesRoute: AdminConfiguracoesRoute,
+  AdminCozinhaRoute: AdminCozinhaRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminMesasRoute: AdminMesasRoute,
+  AdminPedidosRoute: AdminPedidosRoute,
+  AdminRelatoriosRoute: AdminRelatoriosRoute,
   SuperAdminLoginRoute: SuperAdminLoginRoute,
+  SlugIndexRoute: SlugIndexRoute,
   SuperAdminIndexRoute: SuperAdminIndexRoute,
+  SlugMesaNumeroRoute: SlugMesaNumeroRoute,
   SuperAdminRestaurantesIdRoute: SuperAdminRestaurantesIdRoute,
   SuperAdminRestaurantesNovoRoute: SuperAdminRestaurantesNovoRoute,
   SuperAdminRestaurantesIndexRoute: SuperAdminRestaurantesIndexRoute,
