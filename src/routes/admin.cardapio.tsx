@@ -101,7 +101,7 @@ function Page() {
 
       {openCat && (
         <Modal onClose={() => setOpenCat(null)} title={openCat.id ? "Editar categoria" : "Nova categoria"}>
-          <CategoryForm value={openCat} onSave={async (v) => {
+          <CategoryForm value={openCat} onSave={async (v: any) => {
             await upC({ data: v }); toast.success("Categoria salva"); qc.invalidateQueries({ queryKey: ["cats"] }); setOpenCat(null);
           }} />
         </Modal>
