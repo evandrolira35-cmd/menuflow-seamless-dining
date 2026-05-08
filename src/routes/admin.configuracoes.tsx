@@ -156,7 +156,7 @@ function Field({ label, value, onChange, type = "text" }: { label: string; value
     </div>
   );
 }
-function Color({ label, value, onChange }: any) {
+function Color({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
