@@ -1,12 +1,12 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { fmtBRL, DAY_INDEX_TO_KEY } from "@/lib/format";
-import { Search, Plus, Minus, X, Bell, ChefHat, Loader2, ShoppingCart, CheckCircle2 } from "lucide-react";
+import { Search, Plus, Minus, X, Bell, ChefHat, Loader2, ShoppingCart, CheckCircle2, Star } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/$slug/mesa/$numero")({ component: CustomerMenu });
@@ -22,8 +22,9 @@ function CustomerMenu() {
   const [showCart, setShowCart] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [obsGeral, setObsGeral] = useState("");
-  const [confirmed, setConfirmed] = useState<{ numero: number; total: number } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ id: string; numero: number; total: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const qc = useQueryClient();
 
   const { data, isLoading } = useQuery({
     queryKey: ["public-menu", slug, numeroMesa],
@@ -82,7 +83,9 @@ function CustomerMenu() {
   };
 
   const callWaiter = async () => {
-    // simple notification: insert a "system" order? Or just toast for now
+    if (!data?.tbl) return;
+    const { error } = await supabase.from("waiter_calls").insert({ restaurant_id: r.id, table_id: data.tbl.id });
+    if (error) return toast.error(error.message);
     toast.success("Garçom chamado! Aguarde na mesa.");
   };
 
@@ -98,23 +101,22 @@ function CustomerMenu() {
     setSubmitting(false);
     if (error) return toast.error(error.message);
     const out = res as any;
-    setConfirmed({ numero: out.numero_pedido, total: out.total });
+    setConfirmed({ id: out.order_id, numero: out.numero_pedido, total: out.total });
     setCart([]); setObsGeral(""); setShowCart(false);
   };
 
+  // realtime: refresh menu when products change
+  useEffect(() => {
+    if (!r?.id) return;
+    const ch = supabase.channel(`menu-${r.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "products", filter: `restaurant_id=eq.${r.id}` },
+        () => qc.invalidateQueries({ queryKey: ["public-menu", slug, numeroMesa] }))
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [r?.id, qc, slug, numeroMesa]);
+
   if (confirmed) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-6">
-        <div className="w-full max-w-sm rounded-lg border bg-card p-8 text-center">
-          <CheckCircle2 className="mx-auto h-16 w-16 text-success animate-in zoom-in" />
-          <h1 className="mt-4 text-2xl font-bold">Pedido confirmado!</h1>
-          <div className="mt-4 text-5xl font-black text-primary">#{confirmed.numero}</div>
-          <div className="mt-2 text-lg font-semibold">{fmtBRL(confirmed.total)}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Aguardando preparo</div>
-          <Button className="mt-6 w-full" onClick={() => setConfirmed(null)}>Fazer novo pedido</Button>
-        </div>
-      </div>
-    );
+    return <Confirmation confirmed={confirmed} restaurantId={r.id} canRate={!!data.feat?.avaliacao} onClose={() => setConfirmed(null)} />;
   }
 
   return (
@@ -279,3 +281,54 @@ function ProductSheet({ p, canOrder, onClose, onAdd, color }: any) {
     </div>
   );
 }
+
+function Confirmation({ confirmed, restaurantId, canRate, onClose }: { confirmed: { id: string; numero: number; total: number }; restaurantId: string; canRate: boolean; onClose: () => void }) {
+  const [nota, setNota] = useState(0);
+  const [coment, setComent] = useState("");
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const send = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!nota) return toast.error("Escolha uma nota");
+    setSending(true);
+    const { error } = await supabase.from("ratings").insert({
+      restaurant_id: restaurantId, order_id: confirmed.id, nota, comentario: coment || null,
+    });
+    setSending(false);
+    if (error) return toast.error(error.message);
+    setSent(true);
+    toast.success("Obrigado pela avaliação!");
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+      <div className="w-full max-w-sm rounded-lg border bg-card p-8 text-center">
+        <CheckCircle2 className="mx-auto h-16 w-16 text-success animate-in zoom-in" />
+        <h1 className="mt-4 text-2xl font-bold">Pedido confirmado!</h1>
+        <div className="mt-4 text-5xl font-black text-primary">#{confirmed.numero}</div>
+        <div className="mt-2 text-lg font-semibold">{fmtBRL(confirmed.total)}</div>
+        <div className="mt-1 text-sm text-muted-foreground">Aguardando preparo</div>
+
+        {canRate && !sent && (
+          <form onSubmit={send} className="mt-6 border-t pt-4">
+            <div className="text-sm font-medium">Como foi seu pedido?</div>
+            <div className="mt-3 flex justify-center gap-1">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button key={n} type="button" onClick={() => setNota(n)}>
+                  <Star className={`h-8 w-8 ${n <= nota ? "fill-warning text-warning" : "text-muted-foreground"}`} />
+                </button>
+              ))}
+            </div>
+            <Textarea className="mt-3" placeholder="Comentário (opcional)" value={coment} onChange={(e) => setComent(e.target.value)} />
+            <Button type="submit" className="mt-3 w-full" disabled={sending || !nota}>{sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Enviar avaliação</Button>
+          </form>
+        )}
+        {sent && <div className="mt-4 text-sm text-success">★ Avaliação enviada</div>}
+
+        <Button className="mt-6 w-full" variant="secondary" onClick={onClose}>Fazer novo pedido</Button>
+      </div>
+    </div>
+  );
+}
+

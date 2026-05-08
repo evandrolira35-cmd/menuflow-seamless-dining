@@ -7,8 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Loader2 } from "lucide-react";
+import { Plus, Trash2, Loader2, GripVertical } from "lucide-react";
 import { toast } from "sonner";
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 export const Route = createFileRoute("/admin/categories")({ component: () => <AdminLayout><Categories /></AdminLayout> });
 
@@ -26,23 +29,14 @@ function Categories() {
     queryFn: async () => (await supabase.from("categories").select("*").eq("restaurant_id", restaurantId).order("ordem")).data ?? [],
   });
 
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
   const add = async () => {
     if (!nome) return;
     const ordem = cats.length;
     const { error } = await supabase.from("categories").insert({ restaurant_id: restaurantId, nome, icone, ordem });
     if (error) return toast.error(error.message);
     setNome(""); setIcone("salad");
-    qc.invalidateQueries({ queryKey: ["cats", restaurantId] });
-  };
-  const move = async (id: string, dir: -1 | 1) => {
-    const idx = cats.findIndex((c: any) => c.id === id);
-    const swap = idx + dir;
-    if (swap < 0 || swap >= cats.length) return;
-    const a = cats[idx] as any, b = cats[swap] as any;
-    await Promise.all([
-      supabase.from("categories").update({ ordem: b.ordem }).eq("id", a.id),
-      supabase.from("categories").update({ ordem: a.ordem }).eq("id", b.id),
-    ]);
     qc.invalidateQueries({ queryKey: ["cats", restaurantId] });
   };
   const update = async (id: string, patch: any) => {
@@ -53,6 +47,17 @@ function Categories() {
     const { count } = await supabase.from("products").select("*", { count: "exact", head: true }).eq("category_id", id);
     if (count && !confirm(`Esta categoria tem ${count} pratos. Excluir mesmo assim?`)) return;
     await supabase.from("categories").delete().eq("id", id);
+    qc.invalidateQueries({ queryKey: ["cats", restaurantId] });
+  };
+
+  const onDragEnd = async (e: DragEndEvent) => {
+    const { active, over } = e;
+    if (!over || active.id === over.id) return;
+    const oldIdx = cats.findIndex((c: any) => c.id === active.id);
+    const newIdx = cats.findIndex((c: any) => c.id === over.id);
+    const reordered = arrayMove(cats as any[], oldIdx, newIdx);
+    qc.setQueryData(["cats", restaurantId], reordered);
+    await Promise.all(reordered.map((c: any, i) => supabase.from("categories").update({ ordem: i }).eq("id", c.id)));
     qc.invalidateQueries({ queryKey: ["cats", restaurantId] });
   };
 
@@ -68,25 +73,34 @@ function Categories() {
       </div>
       <div className="rounded-lg border bg-card">
         {isLoading ? <Loader2 className="mx-auto my-6 h-5 w-5 animate-spin" /> :
-          cats.length === 0 ? <div className="p-6 text-center text-muted-foreground">Nenhuma categoria.</div> :
-          <ul>
-            {cats.map((c: any, i: number) => (
-              <li key={c.id} className="flex items-center gap-2 border-b p-3 last:border-0">
-                <div className="flex flex-col">
-                  <button onClick={() => move(c.id, -1)} disabled={i === 0} className="text-xs text-muted-foreground disabled:opacity-30">▲</button>
-                  <button onClick={() => move(c.id, 1)} disabled={i === cats.length - 1} className="text-xs text-muted-foreground disabled:opacity-30">▼</button>
-                </div>
-                <Input value={c.nome} onChange={(e) => update(c.id, { nome: e.target.value })} className="flex-1" />
-                <Select value={c.icone} onValueChange={(v) => update(c.id, { icone: v })}>
-                  <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
-                  <SelectContent>{ICONS.map((i) => <SelectItem key={i} value={i}>{i}</SelectItem>)}</SelectContent>
-                </Select>
-                <Button variant="ghost" size="sm" onClick={() => remove(c.id)}><Trash2 className="h-4 w-4" /></Button>
-              </li>
-            ))}
-          </ul>
-        }
+          cats.length === 0 ? <div className="p-6 text-center text-muted-foreground">Nenhuma categoria.</div> : (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <SortableContext items={(cats as any[]).map((c) => c.id)} strategy={verticalListSortingStrategy}>
+              <ul>
+                {(cats as any[]).map((c) => (
+                  <SortableRow key={c.id} c={c} icons={ICONS} onUpdate={update} onRemove={remove} />
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
+        )}
       </div>
     </div>
+  );
+}
+
+function SortableRow({ c, icons, onUpdate, onRemove }: any) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: c.id });
+  const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.6 : 1 };
+  return (
+    <li ref={setNodeRef} style={style} className="flex items-center gap-2 border-b p-3 last:border-0 bg-card">
+      <button {...attributes} {...listeners} className="cursor-grab text-muted-foreground"><GripVertical className="h-4 w-4" /></button>
+      <Input value={c.nome} onChange={(e) => onUpdate(c.id, { nome: e.target.value })} className="flex-1" />
+      <Select value={c.icone} onValueChange={(v) => onUpdate(c.id, { icone: v })}>
+        <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
+        <SelectContent>{icons.map((i: string) => <SelectItem key={i} value={i}>{i}</SelectItem>)}</SelectContent>
+      </Select>
+      <Button variant="ghost" size="sm" onClick={() => onRemove(c.id)}><Trash2 className="h-4 w-4" /></Button>
+    </li>
   );
 }
