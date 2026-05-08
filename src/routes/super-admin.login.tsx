@@ -9,7 +9,12 @@ import { promoteSuperAdmin, superAdminExists } from "@/lib/super-admin.functions
 import { Sparkles, Lock, Mail, KeyRound, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/super-admin/login")({
-  head: () => ({ meta: [{ title: "Super admin — [NOME]" }] }),
+  head: () => ({
+    meta: [
+      { title: "Acesso" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: SuperAdminLogin,
 });
 
