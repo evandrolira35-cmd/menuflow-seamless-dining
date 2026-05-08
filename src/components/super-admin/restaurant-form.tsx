@@ -287,7 +287,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
     </div>
   );
 }
-function Toggle({ label, checked, onChange, disabled, hint }: any) {
+function Toggle({ label, checked, onChange, disabled, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; hint?: string }) {
   return (
     <button type="button" disabled={disabled} onClick={() => onChange(!checked)}
       className={`flex items-center justify-between p-3 rounded-lg border transition ${
@@ -303,7 +303,7 @@ function Toggle({ label, checked, onChange, disabled, hint }: any) {
     </button>
   );
 }
-function PasswordField({ label, value, onChange, show, onToggle, onGenerate, onCopy }: any) {
+function PasswordField({ label, value, onChange, show, onToggle, onGenerate, onCopy }: { label: string; value: string; onChange: (v: string) => void; show: boolean; onToggle: () => void; onGenerate: () => void; onCopy: () => void }) {
   return (
     <div>
       <Label>{label}</Label>
