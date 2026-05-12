@@ -7,9 +7,13 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@tanstack/start-storage-context': path.resolve(
+        __dirname,
+        './src/shims/tanstack-start-storage-context.js',
+      ),
     },
   },
   build: {
-    outDir: 'dist',
+    outDir: 'dist/client',
   },
 })
